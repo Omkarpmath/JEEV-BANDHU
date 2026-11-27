@@ -1,229 +1,241 @@
-<!DOCTYPE html>
-<html lang="en">
+<%- include('../partials/head', { pageTitle: 'List Product - JeevBandhu' }) %>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>List Product - JeevBandhu</title>
-    <link rel="stylesheet" href="/css/output.css">
-</head>
+<body class="bg-soft-sage min-h-screen font-sans">
+  <%- include('../partials/farmer-sidebar', { activePage: 'list-product' }) %>
+  <%- include('../partials/toast') %>
 
-<body class="bg-gradient-to-br from-emerald-50 via-white to-blue-50 min-h-screen">
-    <!-- Navigation -->
-    <nav class="bg-white shadow-md">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-16">
-                <a href="/dashboard" class="text-2xl font-bold text-emerald-600">🐄 JeevBandhu</a>
-                <div class="flex items-center space-x-6">
-                    <a href="/dashboard" class="text-gray-700 hover:text-emerald-600 transition">Dashboard</a>
-                    <a href="/guide/medicine-guide" class="text-gray-700 hover:text-emerald-600 transition">Medicine
-                        Guide</a>
-                    <span class="text-gray-600">Hi, <%= user.name %></span>
-                    <form action="/logout" method="POST" class="inline">
-                        <button type="submit" class="text-red-600 hover:text-red-700 transition">Logout</button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </nav>
+  <div class="lg:ml-64 min-h-screen flex flex-col">
+    <main class="flex-1 w-full px-5 sm:px-8 lg:px-10 py-6 lg:py-8">
 
-    <main class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div class="mb-8">
-            <h1 class="text-3xl font-bold text-gray-900">📦 List New Product</h1>
-            <p class="text-gray-600 mt-2">Add a product to the bio-safe verified marketplace</p>
-        </div>
+      <div class="mb-7">
+        <a href="/my-products" class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-700 hover:text-emerald-800 mb-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/></svg>
+          My Products
+        </a>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">List Bio-Safe Product</h1>
+        <p class="text-sm text-slate-500 mt-1">Only verified healthy animals without active withdrawal locks can be linked</p>
+      </div>
 
-        <form id="productForm" class="card">
-            <div id="errorDiv" class="hidden mb-4 p-4 bg-red-100 border border-red-400 text-red-700 rounded-lg"></div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <form id="productForm" class="lg:col-span-8 space-y-6">
+          <div id="errorDiv" class="hidden p-4 bg-red-50 border border-red-200 text-red-700 rounded-2xl text-sm font-semibold animate-shake"></div>
 
-            <div class="space-y-6">
-                <!-- Source Animal -->
-                <div>
-                    <label for="animalId" class="block text-sm font-medium text-gray-700 mb-1">
-                        🐮 Source Animal <span class="text-red-500">*</span>
-                    </label>
-                    <% if (animals.length===0) { %>
-                        <div class="p-4 bg-yellow-100 border border-yellow-400 text-yellow-700 rounded-lg">
-                            <strong>⚠️ No healthy animals available.</strong> All your animals are currently under
-                            withdrawal or quarantine.
-                        </div>
-                        <% } else { %>
-                            <select id="animalId" name="animalId" required class="input-field">
-                                <option value="">Select an animal</option>
-                                <% animals.forEach(animal=> { %>
-                                    <option value="<%= animal._id %>">
-                                        <%= animal.tagId %> - <%= animal.species %> (Health: <%= animal.healthScore %>)
-                                    </option>
-                                    <% }) %>
-                            </select>
-                            <p class="mt-1 text-sm text-green-600">✅ Only healthy, verified animals are shown</p>
-                            <% } %>
-                </div>
-
-                <!-- Product Type -->
-                <div>
-                    <label for="productType" class="block text-sm font-medium text-gray-700 mb-1">
-                        🥛 Product Type <span class="text-red-500">*</span>
-                    </label>
-                    <select id="productType" name="productType" required class="input-field">
-                        <option value="">Select product type</option>
-                        <option value="Milk">Milk</option>
-                        <option value="Ghee">Ghee</option>
-                        <option value="Cheese">Cheese</option>
-                        <option value="Butter">Butter</option>
-                        <option value="Paneer">Paneer</option>
-                        <option value="Yogurt">Yogurt</option>
-                        <option value="Meat">Meat</option>
-                        <option value="Eggs">Eggs</option>
-                        <option value="Wool">Wool</option>
-                    </select>
-                </div>
-
-                <!-- Quantity and Unit -->
-                <div class="grid grid-cols-2 gap-4">
-                    <div>
-                        <label for="totalQuantity" class="block text-sm font-medium text-gray-700 mb-1">
-                            📊 Total Quantity <span class="text-red-500">*</span>
-                        </label>
-                        <input type="number" id="totalQuantity" name="totalQuantity" required min="0.1" step="0.1"
-                            class="input-field" placeholder="e.g., 50">
-                        <p class="mt-1 text-xs text-gray-500">Total available for sale</p>
-                    </div>
-
-                    <div>
-                        <label for="unit" class="block text-sm font-medium text-gray-700 mb-1">
-                            📏 Unit
-                        </label>
-                        <select id="unit" name="unit" class="input-field">
-                            <option value="liters">Liters</option>
-                            <option value="kg">Kilograms</option>
-                            <option value="units">Units</option>
-                            <option value="dozen">Dozen</option>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- Price Per Unit -->
-                <div>
-                    <label for="pricePerUnit" class="block text-sm font-medium text-gray-700 mb-1">
-                        💰 Price per Unit (₹) <span class="text-red-500">*</span>
-                    </label>
-                    <input type="number" id="pricePerUnit" name="pricePerUnit" required min="0.01" step="0.01"
-                        class="input-field" placeholder="e.g., 60">
-                    <p class="mt-1 text-xs text-gray-500">Price per liter/kg/unit</p>
-                </div>
-
-                <!-- Min Order Quantity -->
-                <div>
-                    <label for="minOrderQuantity" class="block text-sm font-medium text-gray-700 mb-1">
-                        📦 Minimum Order Quantity
-                    </label>
-                    <input type="number" id="minOrderQuantity" name="minOrderQuantity" min="0.1" step="0.1" value="1"
-                        class="input-field" placeholder="e.g., 1">
-                    <p class="mt-1 text-xs text-gray-500">Minimum quantity buyers must order</p>
-                </div>
-
-                <!-- Total Value Preview -->
-                <div id="valuePreview" class="hidden p-4 bg-emerald-50 border-2 border-emerald-200 rounded-lg">
-                    <div class="flex justify-between items-center">
-                        <span class="text-gray-700 font-medium">📈 Total Inventory Value:</span>
-                        <span id="totalValue" class="text-2xl font-bold text-emerald-600">₹0</span>
-                    </div>
-                    <p class="text-sm text-gray-600 mt-2" id="valueCalculation"></p>
-                </div>
-
-                <!-- Description -->
-                <div>
-                    <label for="description" class="block text-sm font-medium text-gray-700 mb-1">
-                        📝 Description (Optional)
-                    </label>
-                    <textarea id="description" name="description" rows="3" class="input-field"
-                        placeholder="Tell buyers about your product quality, farming practices, etc..."></textarea>
-                </div>
+          <!-- Step 1: Source Animal -->
+          <section class="form-section-card">
+            <div class="flex items-center gap-3 mb-5">
+              <span class="w-8 h-8 rounded-xl bg-brand-gradient text-white text-xs font-extrabold flex items-center justify-center">1</span>
+              <div>
+                <h2 class="text-base font-bold text-slate-900">Source Animal Verification</h2>
+                <p class="text-xs text-slate-500">Select a Bio-Safe healthy animal from your herd</p>
+              </div>
             </div>
 
-            <div class="mt-6 flex space-x-4">
-                <button type="submit" class="flex-1 btn-primary" <%=animals.length===0 ? 'disabled' : '' %>>
-                    ✅ List Product
-                </button>
-                <a href="/dashboard" class="flex-1 btn-secondary text-center">
-                    ❌ Cancel
-                </a>
+            <% if (animals.length === 0) { %>
+              <div class="p-5 bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl text-sm">
+                <p class="font-bold">No Bio-Safe animals available right now</p>
+                <p class="text-xs mt-1 text-amber-800">Either add a healthy animal first or wait until active withdrawal periods expire.</p>
+                <a href="/animals/add" class="btn-primary mt-4 py-2 px-4 text-xs">Register Animal</a>
+              </div>
+            <% } else { %>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <% animals.forEach((animal, idx) => { %>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="animalId" value="<%= animal._id %>" <%= idx === 0 ? 'required' : '' %> class="peer sr-only animal-radio" data-tag="<%= animal.tagId %>" data-species="<%= animal.species %>">
+                    <div class="chip-card items-start text-left p-4">
+                      <div class="flex items-center justify-between w-full">
+                        <span class="font-extrabold text-sm text-slate-900"><%= animal.tagId %></span>
+                        <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Score <%= animal.healthScore %></span>
+                      </div>
+                      <span class="text-xs text-slate-500"><%= animal.species %><%= animal.breed ? ' • ' + animal.breed : '' %></span>
+                    </div>
+                  </label>
+                <% }) %>
+              </div>
+            <% } %>
+          </section>
+
+          <!-- Step 2: Product Type & Unit -->
+          <section class="form-section-card">
+            <div class="flex items-center gap-3 mb-5">
+              <span class="w-8 h-8 rounded-xl bg-brand-gradient text-white text-xs font-extrabold flex items-center justify-center">2</span>
+              <div>
+                <h2 class="text-base font-bold text-slate-900">Product Category</h2>
+                <p class="text-xs text-slate-500">Choose produce type and measurement unit</p>
+              </div>
             </div>
+
+            <div class="space-y-5">
+              <div>
+                <span class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Product Type <span class="text-red-500">*</span></span>
+                <div class="grid grid-cols-3 sm:grid-cols-5 gap-2">
+                  <% const pTypes = [
+                    { name: 'Milk', emoji: '🥛' }, { name: 'Ghee', emoji: '🧈' }, { name: 'Paneer', emoji: '🧀' },
+                    { name: 'Cheese', emoji: '🧀' }, { name: 'Butter', emoji: '🧈' }, { name: 'Yogurt', emoji: '🥣' },
+                    { name: 'Eggs', emoji: '🥚' }, { name: 'Meat', emoji: '🍖' }, { name: 'Wool', emoji: '🧶' }
+                  ]; %>
+                  <% pTypes.forEach((pt, idx) => { %>
+                    <label class="cursor-pointer">
+                      <input type="radio" name="productType" value="<%= pt.name %>" <%= idx === 0 ? 'required' : '' %> class="peer sr-only product-radio">
+                      <div class="chip-card py-2.5 px-2">
+                        <span class="text-lg"><%= pt.emoji %></span>
+                        <span class="text-xs font-bold"><%= pt.name %></span>
+                      </div>
+                    </label>
+                  <% }) %>
+                </div>
+              </div>
+
+              <div>
+                <label for="unit" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Measurement Unit</label>
+                <select id="unit" name="unit" class="input-modern sm:max-w-xs">
+                  <option value="liters">Liters</option>
+                  <option value="kg">Kilograms</option>
+                  <option value="units">Units</option>
+                  <option value="dozen">Dozen</option>
+                </select>
+              </div>
+            </div>
+          </section>
+
+          <!-- Step 3: Quantity & Pricing -->
+          <section class="form-section-card">
+            <div class="flex items-center gap-3 mb-5">
+              <span class="w-8 h-8 rounded-xl bg-brand-gradient text-white text-xs font-extrabold flex items-center justify-center">3</span>
+              <div>
+                <h2 class="text-base font-bold text-slate-900">Inventory &amp; Pricing</h2>
+                <p class="text-xs text-slate-500">Use the slider or enter exact quantity and unit price</p>
+              </div>
+            </div>
+
+            <div class="space-y-5">
+              <div>
+                <div class="flex justify-between items-center mb-1.5">
+                  <label for="totalQuantity" class="text-xs font-bold uppercase tracking-wider text-slate-600">Total Quantity Available *</label>
+                  <span id="qtyBadge" class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">50 liters</span>
+                </div>
+                <div class="flex items-center gap-4">
+                  <input type="range" id="quantityRange" min="1" max="500" step="1" value="50" class="range-emerald flex-1">
+                  <input type="number" id="totalQuantity" name="totalQuantity" required min="0.1" step="0.1" value="50" class="input-modern w-28 text-center font-bold">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="pricePerUnit" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Price per Unit (₹) *</label>
+                  <input type="number" id="pricePerUnit" name="pricePerUnit" required min="0.01" step="0.01" class="input-modern" placeholder="e.g., 65">
+                </div>
+                <div>
+                  <label for="minOrderQuantity" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Minimum Order Quantity</label>
+                  <input type="number" id="minOrderQuantity" name="minOrderQuantity" min="0.1" step="0.1" value="1" class="input-modern">
+                </div>
+              </div>
+
+              <div>
+                <label for="description" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Product Description (Optional)</label>
+                <textarea id="description" name="description" rows="3" class="input-modern" placeholder="Fresh morning A2 milk, grass-fed, zero hormones..."></textarea>
+              </div>
+            </div>
+          </section>
+
+          <div class="flex flex-col-reverse sm:flex-row gap-3">
+            <a href="/dashboard" class="btn-ghost sm:w-40">Cancel</a>
+            <button type="submit" class="btn-primary flex-1 py-3.5 text-base" <%= animals.length === 0 ? 'disabled' : '' %>>
+              Publish Verified Listing
+            </button>
+          </div>
         </form>
 
-        <!-- Info Box -->
-        <div class="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-            <h3 class="font-semibold text-blue-900 mb-2">ℹ️ How Quantity-Based Listing Works</h3>
-            <ul class="text-sm text-blue-800 space-y-1">
-                <li>• Set your <strong>total available quantity</strong> and <strong>price per unit</strong></li>
-                <li>• Buyers can order any amount (above minimum) from your inventory</li>
-                <li>• Available quantity updates automatically after each order</li>
-                <li>• Only bio-safe verified products appear in the marketplace</li>
-            </ul>
-        </div>
+        <!-- Live Inventory Revenue Preview -->
+        <aside class="lg:col-span-4 lg:sticky lg:top-6 space-y-4">
+          <div class="stat-card border-t-4 border-t-emerald-400">
+            <span class="label-caps text-emerald-400">Listing Revenue Preview</span>
+            <p id="totalValue" class="stat-number mt-2">₹0.00</p>
+            <p id="valueCalculation" class="text-xs text-slate-300 mt-2">Enter unit price to preview batch value</p>
+
+            <div class="mt-5 pt-4 border-t border-white/10 space-y-2 text-xs">
+              <div class="flex justify-between">
+                <span class="text-slate-400">Source Animal</span>
+                <span id="prevAnimalTag" class="font-bold text-white">Select animal</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Product</span>
+                <span id="prevProdType" class="font-bold text-emerald-300">Select category</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card p-5 text-xs text-slate-600 space-y-2">
+            <p class="font-bold text-slate-900">Bio-Safety Gatekeeper Active</p>
+            <p>Every submission is verified server-side against active withdrawal locks before appearing in the marketplace.</p>
+          </div>
+        </aside>
+      </div>
     </main>
 
-    <script>
-        const totalQtyInput = document.getElementById('totalQuantity');
-        const pricePerUnitInput = document.getElementById('pricePerUnit');
-        const unitSelect = document.getElementById('unit');
-        const valuePreview = document.getElementById('valuePreview');
-        const totalValue = document.getElementById('totalValue');
-        const valueCalculation = document.getElementById('valueCalculation');
+    <%- include('../partials/footer') %>
+  </div>
 
-        // Update total value preview
-        function updateValuePreview() {
-            const qty = parseFloat(totalQtyInput.value) || 0;
-            const price = parseFloat(pricePerUnitInput.value) || 0;
-            const unit = unitSelect.value;
+  <script>
+    const totalQtyInput = document.getElementById('totalQuantity');
+    const qtyRange = document.getElementById('quantityRange');
+    const priceInput = document.getElementById('pricePerUnit');
+    const unitSelect = document.getElementById('unit');
 
-            if (qty > 0 && price > 0) {
-                const total = qty * price;
-                totalValue.textContent = `₹${total.toFixed(2)}`;
-                valueCalculation.textContent = `${qty} ${unit} × ₹${price}/${unit} = ₹${total.toFixed(2)}`;
-                valuePreview.classList.remove('hidden');
-            } else {
-                valuePreview.classList.add('hidden');
-            }
-        }
+    function updatePreview() {
+      const qty = parseFloat(totalQtyInput.value) || 0;
+      const price = parseFloat(priceInput.value) || 0;
+      const unit = unitSelect.value;
+      document.getElementById('qtyBadge').textContent = `${qty} ${unit}`;
 
-        totalQtyInput.addEventListener('input', updateValuePreview);
-        pricePerUnitInput.addEventListener('input', updateValuePreview);
-        unitSelect.addEventListener('change', updateValuePreview);
+      const total = qty * price;
+      document.getElementById('totalValue').textContent = `₹${total.toFixed(2)}`;
+      document.getElementById('valueCalculation').textContent = price > 0
+        ? `${qty} ${unit} × ₹${price.toFixed(2)}/${unit}`
+        : 'Enter unit price to preview batch value';
 
-        document.getElementById('productForm').addEventListener('submit', async function (e) {
-            e.preventDefault();
+      const selAnimal = document.querySelector('.animal-radio:checked');
+      document.getElementById('prevAnimalTag').textContent = selAnimal ? selAnimal.dataset.tag : 'Select animal';
+      const selProd = document.querySelector('.product-radio:checked');
+      document.getElementById('prevProdType').textContent = selProd ? selProd.value : 'Select category';
+    }
 
-            const formData = new FormData(this);
-            const data = Object.fromEntries(formData);
+    qtyRange.addEventListener('input', () => { totalQtyInput.value = qtyRange.value; updatePreview(); });
+    totalQtyInput.addEventListener('input', () => {
+      const v = parseFloat(totalQtyInput.value) || 0;
+      if (v <= 500) qtyRange.value = v;
+      updatePreview();
+    });
+    priceInput.addEventListener('input', updatePreview);
+    unitSelect.addEventListener('change', updatePreview);
+    document.querySelectorAll('.animal-radio, .product-radio').forEach(el => el.addEventListener('change', updatePreview));
+    updatePreview();
 
-            try {
-                const response = await fetch('/list-product', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(data)
-                });
+    document.getElementById('productForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(this));
+      const errorDiv = document.getElementById('errorDiv');
+      errorDiv.classList.add('hidden');
 
-                const result = await response.json();
-
-                if (result.success) {
-                    alert('✅ Product listed successfully in the marketplace!');
-                    window.location.href = '/my-products';
-                } else {
-                    const errorDiv = document.getElementById('errorDiv');
-                    errorDiv.textContent = '❌ ' + result.error + (result.details ? ' ' + result.details : '');
-                    errorDiv.classList.remove('hidden');
-
-                    if (result.blocked) {
-                        errorDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    }
-                }
-            } catch (error) {
-                alert('❌ Failed to list product. Please try again.');
-            }
+      try {
+        const res = await fetch('/list-product', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
         });
-    </script>
+        const result = await res.json();
+        if (result.success) {
+          showToast('Product listed in Bio-Safe Marketplace!', 'success');
+          setTimeout(() => { window.location.href = '/my-products'; }, 700);
+        } else {
+          errorDiv.textContent = result.error + (result.details ? ' — ' + result.details : '');
+          errorDiv.classList.remove('hidden');
+          errorDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      } catch {
+        showToast('Failed to list product. Please try again.', 'error');
+      }
+    });
+  </script>
 </body>
 
 </html>

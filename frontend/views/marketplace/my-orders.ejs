@@ -1,165 +1,126 @@
-<!DOCTYPE html>
-<html lang="en">
+<%- include('../partials/head', { pageTitle: 'My Orders - JeevBandhu' }) %>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Orders - JeevBandhu</title>
-    <link rel="stylesheet" href="/css/output.css">
-</head>
+<body class="bg-soft-sage min-h-screen font-sans">
+  <%- include('../partials/buyer-sidebar', { activePage: 'my-orders' }) %>
 
-<body class="bg-gradient-to-br from-blue-50 via-white to-emerald-50 min-h-screen">
-    <!-- Navigation -->
-    <nav class="bg-white shadow-md">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-16">
-                <a href="/marketplace" class="text-2xl font-bold text-emerald-600">🐄 JeevBandhu</a>
-                <div class="flex items-center space-x-6">
-                    <a href="/marketplace" class="text-gray-700 hover:text-emerald-600 transition">Marketplace</a>
-                    <a href="/orders/my-orders" class="text-emerald-600 font-semibold">My Orders</a>
-                    <span class="text-gray-600">Hi, <%= user.name %></span>
-                    <form action="/logout" method="POST" class="inline">
-                        <button type="submit" class="text-red-600 hover:text-red-700 transition">Logout</button>
-                    </form>
-                </div>
-            </div>
+  <div class="lg:ml-64 min-h-screen flex flex-col">
+    <main class="flex-1 w-full px-5 sm:px-8 lg:px-10 py-6 lg:py-8">
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-7">
+        <div>
+          <p class="label-caps text-emerald-700 mb-1">Order Traceability</p>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">My Orders</h1>
+          <p class="text-sm text-slate-500 mt-1">Track deliveries and source animal certificates for all purchases</p>
         </div>
-    </nav>
+        <a href="/marketplace" class="btn-primary">Browse Marketplace</a>
+      </div>
 
-    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div class="mb-8">
-            <h1 class="text-3xl font-bold text-gray-900">🛒 My Orders</h1>
-            <p class="text-gray-600 mt-2">Track your purchases from verified farmers</p>
+      <%
+        const totalOrders = orders.length;
+        const activeOrders = orders.filter(o => o.status === 'pending' || o.status === 'confirmed').length;
+        const deliveredOrders = orders.filter(o => o.status === 'delivered').length;
+        const totalSpent = orders.filter(o => o.status !== 'cancelled').reduce((s, o) => s + (o.totalPrice || 0), 0);
+      %>
+
+      <!-- Buyer Summary Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-7">
+        <div class="stat-card border-t-4 border-t-emerald-400">
+          <p class="label-caps text-slate-400">Total Orders</p>
+          <p class="stat-number mt-1"><%= totalOrders %></p>
         </div>
+        <div class="stat-card border-t-4 border-t-amber-400">
+          <p class="label-caps text-slate-400">In Progress</p>
+          <p class="text-3xl font-extrabold text-amber-300 mt-1"><%= activeOrders %></p>
+        </div>
+        <div class="stat-card border-t-4 border-t-emerald-500">
+          <p class="label-caps text-slate-400">Delivered</p>
+          <p class="text-3xl font-extrabold text-emerald-300 mt-1"><%= deliveredOrders %></p>
+        </div>
+        <div class="stat-card border-t-4 border-t-sky-400">
+          <p class="label-caps text-slate-400">Total Spent</p>
+          <p class="text-2xl sm:text-3xl font-extrabold text-white mt-1">₹<%= totalSpent.toFixed(0) %></p>
+        </div>
+      </div>
 
-        <% if (orders.length===0) { %>
-            <div class="card text-center py-12">
-                <div class="text-6xl mb-4">📦</div>
-                <h2 class="text-2xl font-bold text-gray-700 mb-2">No Orders Yet</h2>
-                <p class="text-gray-600 mb-6">Start shopping in the bio-safe marketplace!</p>
-                <a href="/marketplace" class="btn-primary inline-block">Browse Products</a>
-            </div>
-            <% } else { %>
-                <div class="space-y-4">
-                    <% orders.forEach(order=> { %>
-                        <div class="card">
-                            <div class="flex justify-between items-start mb-4">
-                                <div>
-                                    <h3 class="text-xl font-bold text-gray-900">
-                                        <%= order.productType %>
-                                    </h3>
-                                    <p class="text-sm text-gray-600">Order ID: <%= order._id.toString().substring(0,
-                                            8).toUpperCase() %>
-                                    </p>
-                                    <p class="text-sm text-gray-600">Placed on: <%= new
-                                            Date(order.createdAt).toLocaleDateString('en-IN', { year: 'numeric' ,
-                                            month: 'long' , day: 'numeric' }) %>
-                                    </p>
-                                </div>
-                                <div>
-                                    <% if (order.status==='pending' ) { %>
-                                        <span class="badge bg-yellow-100 text-yellow-800">⏳ Pending</span>
-                                        <% } else if (order.status==='confirmed' ) { %>
-                                            <span class="badge bg-blue-100 text-blue-800">✅ Confirmed</span>
-                                            <% } else if (order.status==='delivered' ) { %>
-                                                <span class="badge bg-green-100 text-green-800">🎉 Delivered</span>
-                                                <% } else if (order.status==='cancelled' ) { %>
-                                                    <span class="badge bg-red-100 text-red-800">❌ Cancelled</span>
-                                                    <% } %>
-                                </div>
-                            </div>
-
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-                                <div class="bg-gray-50 p-4 rounded-lg">
-                                    <p class="text-sm text-gray-600">Quantity</p>
-                                    <p class="text-lg font-bold text-gray-900">
-                                        <%= order.quantity %>
-                                            <%= order.unit %>
-                                    </p>
-                                </div>
-                                <div class="bg-gray-50 p-4 rounded-lg">
-                                    <p class="text-sm text-gray-600">Price per <%= order.unit.slice(0, -1) %>
-                                    </p>
-                                    <p class="text-lg font-bold text-gray-900">₹<%= order.pricePerUnit.toFixed(2) %>
-                                    </p>
-                                </div>
-                                <div class="bg-emerald-50 p-4 rounded-lg">
-                                    <p class="text-sm text-gray-600">Total Amount</p>
-                                    <p class="text-lg font-bold text-emerald-600">₹<%= order.totalPrice.toFixed(2) %>
-                                    </p>
-                                </div>
-                            </div>
-
-                            <!-- Delivery Information -->
-                            <% if (order.deliveryAddress) { %>
-                                <div class="border-t pt-4 mb-4">
-                                    <h4 class="font-semibold text-gray-900 mb-2">📍 Delivery Information</h4>
-                                    <div class="bg-amber-50 p-3 rounded-lg">
-                                        <p class="text-sm text-gray-700">
-                                            <%= order.deliveryAddress %>
-                                        </p>
-                                        <% const estimatedDate=new Date(order.createdAt);
-                                            estimatedDate.setDate(estimatedDate.getDate() + (order.estimatedDeliveryDays
-                                            || 5)); %>
-                                            <p class="text-xs text-gray-600 mt-2">
-                                                Estimated Delivery: <%= estimatedDate.toLocaleDateString('en-IN', {
-                                                    year: 'numeric' , month: 'long' , day: 'numeric' }) %>
-                                            </p>
-                                    </div>
-                                </div>
-                                <% } %>
-
-                                    <!-- Payment Information -->
-                                    <div class="border-t pt-4 mb-4">
-                                        <h4 class="font-semibold text-gray-900 mb-2">💳 Payment Information</h4>
-                                        <div class="bg-green-50 p-3 rounded-lg">
-                                            <p class="text-sm text-gray-700">
-                                                <span class="font-medium">Method:</span>
-                                                <%= order.paymentMethod || 'Cash on Delivery' %>
-                                            </p>
-                                            <p class="text-sm text-gray-700 mt-1">
-                                                <span class="font-medium">Status:</span>
-                                                <% if (order.paymentStatus==='completed' ) { %>
-                                                    <span class="text-green-600 font-semibold">✅ Completed</span>
-                                                    <% } else if (order.paymentStatus==='failed' ) { %>
-                                                        <span class="text-red-600 font-semibold">❌ Failed</span>
-                                                        <% } else { %>
-                                                            <span class="text-yellow-600 font-semibold">⏳ Pending</span>
-                                                            <% } %>
-                                            </p>
-                                        </div>
-                                    </div>
-
-                                    <!-- Animal Traceability -->
-                                    <div class="border-t pt-4">
-                                        <h4 class="font-semibold text-gray-900 mb-2">🐮 Source Animal Traceability</h4>
-                                        <div class="flex items-center justify-between bg-emerald-50 p-3 rounded-lg">
-                                            <div>
-                                                <p class="text-sm text-gray-600">Tag ID: <span
-                                                        class="font-semibold text-gray-900">
-                                                        <%= order.animalTagId %>
-                                                    </span></p>
-                                                <% if (order.animal) { %>
-                                                    <p class="text-sm text-gray-600">Species: <%= order.animal.species
-                                                            %> |
-                                                            Health Score: <span class="font-semibold text-emerald-600">
-                                                                <%= order.animal.healthScore %>
-                                                            </span></p>
-                                                    <% } %>
-                                            </div>
-                                        </div>
-                                    </div>
-                        </div>
-                        <% }) %>
+      <% if (orders.length === 0) { %>
+        <div class="glass-card text-center py-16 px-6">
+          <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007z"/></svg>
+          </div>
+          <h2 class="text-xl font-extrabold text-slate-900 mb-2">No orders placed yet</h2>
+          <p class="text-sm text-slate-500 mb-6">Explore verified dairy, ghee, eggs, and farm produce in the marketplace.</p>
+          <a href="/marketplace" class="btn-primary">Shop Bio-Safe Products</a>
+        </div>
+      <% } else { %>
+        <div class="space-y-5">
+          <% orders.forEach(order => {
+            const estDate = new Date(order.createdAt);
+            estDate.setDate(estDate.getDate() + (order.estimatedDeliveryDays || 5));
+          %>
+            <div class="card p-6">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2.5">
+                    <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-extrabold">#<%= order._id.toString().substring(0, 8).toUpperCase() %></span>
+                    <h3 class="text-lg font-extrabold text-slate-900"><%= order.productType %></h3>
+                    <span class="badge-biosafe text-[10px]">✓ Verified Source</span>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-1">Placed on <%= new Date(order.createdAt).toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' }) %></p>
                 </div>
-                <% } %>
+
+                <div>
+                  <% if (order.status === 'pending') { %>
+                    <span class="badge bg-amber-100 text-amber-800">Pending Confirmation</span>
+                  <% } else if (order.status === 'confirmed') { %>
+                    <span class="badge bg-sky-100 text-sky-800">Confirmed &amp; Packing</span>
+                  <% } else if (order.status === 'delivered') { %>
+                    <span class="badge-biosafe">Delivered</span>
+                  <% } else { %>
+                    <span class="badge bg-red-100 text-red-700">Cancelled</span>
+                  <% } %>
+                </div>
+              </div>
+
+              <!-- Progress Stepper (for non-cancelled orders) -->
+              <% if (order.status !== 'cancelled') {
+                const step = order.status === 'delivered' ? 3 : order.status === 'confirmed' ? 2 : 1;
+              %>
+                <div class="grid grid-cols-3 gap-2 my-4 text-[11px] font-bold">
+                  <div class="p-2 rounded-lg text-center <%= step >= 1 ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-400' %>">1. Placed</div>
+                  <div class="p-2 rounded-lg text-center <%= step >= 2 ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-400' %>">2. Confirmed</div>
+                  <div class="p-2 rounded-lg text-center <%= step >= 3 ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-400' %>">3. Delivered</div>
+                </div>
+              <% } %>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs mt-4">
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+                  <p class="label-caps text-slate-400 mb-1">Order Summary</p>
+                  <p class="text-sm font-extrabold text-slate-900"><%= order.quantity %> <%= order.unit %> × ₹<%= order.pricePerUnit.toFixed(2) %></p>
+                  <p class="text-base font-extrabold text-emerald-700 mt-1">Total: ₹<%= order.totalPrice.toFixed(2) %></p>
+                </div>
+
+                <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200/70">
+                  <p class="label-caps text-amber-800 mb-1">Delivery &amp; Payment</p>
+                  <p class="text-slate-700 font-medium line-clamp-2"><%= order.deliveryAddress || 'Standard Delivery' %></p>
+                  <p class="text-slate-500 mt-1"><%= order.paymentMethod || 'Cash on Delivery' %> · Est. <%= estDate.toLocaleDateString('en-IN') %></p>
+                </div>
+
+                <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200/70">
+                  <p class="label-caps text-emerald-800 mb-1">Source Animal Passport</p>
+                  <p class="text-sm font-extrabold text-slate-900">Tag ID: <%= order.animalTagId %></p>
+                  <% if (order.animal) { %>
+                    <p class="text-emerald-700 font-semibold mt-1"><%= order.animal.species %> · Health Score <%= order.animal.healthScore %>/100</p>
+                  <% } %>
+                </div>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
     </main>
 
-    <footer class="bg-gray-800 text-white mt-12 py-6">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <p>&copy; 2024 JeevBandhu. Building trust through transparency.</p>
-        </div>
-    </footer>
+    <%- include('../partials/footer') %>
+  </div>
 </body>
 
 </html>

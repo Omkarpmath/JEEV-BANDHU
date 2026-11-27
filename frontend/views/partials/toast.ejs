@@ -1,0 +1,140 @@
+<!-- Global Toast Notification Stack & Custom Confirmation Modal -->
+<div id="jbToastContainer" class="fixed top-5 right-5 z-[110] flex flex-col gap-3 max-w-sm w-[calc(100vw-2.5rem)] pointer-events-none" aria-live="polite"></div>
+
+<div id="jbConfirmModal" class="hidden fixed inset-0 bg-emerald-950/50 backdrop-blur-sm z-[105] flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 sm:p-7 border border-emerald-100 animate-slide-up">
+    <div class="flex items-start gap-4 mb-5">
+      <div id="jbConfirmIconWrap" class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 bg-emerald-50 text-emerald-600">
+        <svg id="jbConfirmIconSvg" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <h3 id="jbConfirmTitle" class="text-lg font-extrabold text-slate-900">Confirm Action</h3>
+        <p id="jbConfirmMessage" class="text-sm text-slate-600 mt-1 leading-relaxed"></p>
+      </div>
+    </div>
+    <div class="flex gap-3">
+      <button type="button" id="jbConfirmCancelBtn" class="flex-1 btn-ghost">Cancel</button>
+      <button type="button" id="jbConfirmOkBtn" class="flex-1 btn-primary">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  window.showToast = function (input, typeArg = 'success') {
+    const container = document.getElementById('jbToastContainer');
+    if (!container) return;
+
+    const opts = typeof input === 'string'
+      ? { title: typeArg === 'error' ? 'Action Failed' : typeArg === 'warning' ? 'Notice' : 'Success', message: input, type: typeArg }
+      : { title: input.title || 'Notification', message: input.message || '', type: input.type || 'success' };
+
+    const palette = {
+      success: {
+        wrap: 'bg-white border-emerald-200 text-slate-900 shadow-glow-emerald',
+        icon: 'bg-emerald-100 text-emerald-700',
+        bar: 'bg-emerald-500',
+        svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>'
+      },
+      delivered: {
+        wrap: 'bg-white border-amber-200 text-slate-900 shadow-glow-gold',
+        icon: 'bg-amber-100 text-amber-700',
+        bar: 'bg-amber-500',
+        svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12"/>'
+      },
+      error: {
+        wrap: 'bg-white border-red-200 text-slate-900 shadow-glow-red',
+        icon: 'bg-red-100 text-red-600',
+        bar: 'bg-red-500',
+        svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/>'
+      },
+      warning: {
+        wrap: 'bg-white border-amber-200 text-slate-900 shadow-glow-gold',
+        icon: 'bg-amber-100 text-amber-700',
+        bar: 'bg-amber-500',
+        svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>'
+      }
+    };
+
+    const st = palette[opts.type] || palette.success;
+    const toast = document.createElement('div');
+    toast.className = `pointer-events-auto relative overflow-hidden rounded-2xl border shadow-xl animate-slide-up ${st.wrap}`;
+    toast.innerHTML = `
+      <div class="flex items-start gap-3 p-4">
+        <span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${st.icon}">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">${st.svg}</svg>
+        </span>
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-extrabold text-slate-900 leading-tight jb-toast-title"></p>
+          <p class="text-xs text-slate-600 mt-1 leading-snug jb-toast-msg"></p>
+        </div>
+        <button type="button" class="text-slate-400 hover:text-slate-700 p-1 shrink-0" aria-label="Dismiss">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="h-1 w-full bg-slate-100">
+        <div class="h-full toast-progress ${st.bar}"></div>
+      </div>
+    `;
+    toast.querySelector('.jb-toast-title').textContent = opts.title;
+    const msgEl = toast.querySelector('.jb-toast-msg');
+    if (opts.message) msgEl.textContent = opts.message;
+    else msgEl.remove();
+
+    const dismiss = () => {
+      toast.style.opacity = '0';
+      toast.style.transform = 'translateX(12px)';
+      toast.style.transition = 'all 0.25s ease';
+      setTimeout(() => toast.remove(), 260);
+    };
+    toast.querySelector('button').addEventListener('click', dismiss);
+    container.appendChild(toast);
+    setTimeout(dismiss, 4200);
+  };
+
+  window.showConfirmModal = function ({ title, message, confirmText = 'Confirm', variant = 'primary', onConfirm }) {
+    const modal = document.getElementById('jbConfirmModal');
+    const titleEl = document.getElementById('jbConfirmTitle');
+    const msgEl = document.getElementById('jbConfirmMessage');
+    const okBtn = document.getElementById('jbConfirmOkBtn');
+    const cancelBtn = document.getElementById('jbConfirmCancelBtn');
+    const iconWrap = document.getElementById('jbConfirmIconWrap');
+    const iconSvg = document.getElementById('jbConfirmIconSvg');
+
+    if (!modal) return;
+    titleEl.textContent = title || 'Confirm Action';
+    msgEl.textContent = message || '';
+    okBtn.textContent = confirmText;
+
+    if (variant === 'danger') {
+      okBtn.className = 'flex-1 btn-danger';
+      iconWrap.className = 'w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 bg-red-50 text-red-600';
+      iconSvg.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>';
+    } else if (variant === 'gold') {
+      okBtn.className = 'flex-1 btn-gold';
+      iconWrap.className = 'w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 bg-amber-50 text-amber-600';
+      iconSvg.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25"/>';
+    } else {
+      okBtn.className = 'flex-1 btn-primary';
+      iconWrap.className = 'w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 bg-emerald-50 text-emerald-600';
+      iconSvg.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>';
+    }
+
+    modal.classList.remove('hidden');
+
+    const cleanup = () => {
+      modal.classList.add('hidden');
+      okBtn.onclick = null;
+      cancelBtn.onclick = null;
+      modal.onclick = null;
+    };
+
+    cancelBtn.onclick = cleanup;
+    modal.onclick = (e) => { if (e.target === modal) cleanup(); };
+    okBtn.onclick = async () => {
+      cleanup();
+      if (typeof onConfirm === 'function') await onConfirm();
+    };
+  };
+</script>

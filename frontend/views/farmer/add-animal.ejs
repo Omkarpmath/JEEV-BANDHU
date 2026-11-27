@@ -1,107 +1,192 @@
-<!DOCTYPE html>
-<html lang="en">
+<%- include('../partials/head', { pageTitle: 'Register Animal - JeevBandhu' }) %>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Add Animal - JeevBandhu</title>
-    <link rel="stylesheet" href="/css/output.css">
-    <style>
-        /* Reduce species dropdown size */
-        #species {
-            max-width: 300px;
-        }
-    </style>
-</head>
+<body class="bg-soft-sage min-h-screen font-sans">
+  <%- include('../partials/farmer-sidebar', { activePage: 'add-animal' }) %>
 
-<body class="bg-gray-50">
-    <!-- Navigation -->
-    <nav class="bg-white shadow-md">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-16">
-                <a href="/dashboard" class="text-2xl font-bold text-emerald-600">🐄 JeevBandhu</a>
-                <div class="flex items-center space-x-6">
-                    <a href="/dashboard" class="text-gray-700 hover:text-emerald-600 transition">Dashboard</a>
-                    <span class="text-gray-600">Hi, <%= user.name %></span>
-                    <form action="/logout" method="POST" class="inline">
-                        <button type="submit" class="text-red-600 hover:text-red-700 transition">Logout</button>
-                    </form>
-                </div>
+  <div class="lg:ml-64 min-h-screen flex flex-col">
+    <main class="flex-1 w-full px-5 sm:px-8 lg:px-10 py-6 lg:py-8">
+
+      <div class="mb-7">
+        <a href="/dashboard" class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-700 hover:text-emerald-800 mb-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/></svg>
+          Dashboard
+        </a>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Register New Animal</h1>
+        <p class="text-sm text-slate-500 mt-1">Issue a digital bio-safety passport for your livestock</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Segmented Form Column -->
+        <form action="/animals" method="POST" class="lg:col-span-8 space-y-6" id="addAnimalForm">
+          <% if (error) { %>
+            <div class="flex items-start gap-3 p-4 bg-red-50 border border-red-200 text-red-700 rounded-2xl animate-shake" role="alert">
+              <svg class="w-5 h-5 shrink-0 mt-0.5 text-red-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
+              <span class="text-sm font-semibold"><%= error %></span>
             </div>
-        </div>
-    </nav>
+          <% } %>
 
-    <main class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div class="mb-8">
-            <h1 class="text-3xl font-bold text-gray-900">Add New Animal</h1>
-            <p class="text-gray-600 mt-2">Register a new animal to your herd</p>
-        </div>
+          <!-- Step 1: Identity & Species -->
+          <section class="form-section-card">
+            <div class="flex items-center gap-3 mb-5">
+              <span class="w-8 h-8 rounded-xl bg-brand-gradient text-white text-xs font-extrabold flex items-center justify-center">1</span>
+              <div>
+                <h2 class="text-base font-bold text-slate-900">Basic Identity</h2>
+                <p class="text-xs text-slate-500">Unique government/farm Tag ID and species classification</p>
+              </div>
+            </div>
 
-        <form action="/animals" method="POST" class="card">
-            <% if (error) { %>
-                <div class="mb-4 p-4 bg-red-100 border border-red-400 text-red-700 rounded-lg">
-                    <%= error %>
+            <div class="space-y-5">
+              <div>
+                <label for="tagId" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                  Tag ID <span class="text-red-500">*</span>
+                </label>
+                <div class="relative">
+                  <input type="text" id="tagId" name="tagId" required class="input-modern uppercase font-semibold tracking-wide pr-28" placeholder="e.g., IND-COW-104">
+                  <button type="button" onclick="generateSampleTag()" class="absolute right-2 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-bold transition">
+                    Auto-fill ID
+                  </button>
                 </div>
-                <% } %>
+                <p class="mt-1.5 text-xs text-slate-500">Must be unique across the JeevBandhu registry.</p>
+              </div>
 
-                    <div class="space-y-4">
-                        <div>
-                            <label for="tagId" class="block text-sm font-medium text-gray-700 mb-1">
-                                Tag ID <span class="text-red-500">*</span>
-                            </label>
-                            <input type="text" id="tagId" name="tagId" required class="input-field"
-                                placeholder="e.g., IND-COW-104">
-                            <p class="mt-1 text-sm text-gray-500">Unique identifier for this animal</p>
-                        </div>
+              <div>
+                <span class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
+                  Species <span class="text-red-500">*</span>
+                </span>
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                  <% const speciesList = [
+                    { value: 'Cow', label: 'Cow', emoji: '🐄' },
+                    { value: 'Buffalo', label: 'Buffalo', emoji: '🐃' },
+                    { value: 'Goat', label: 'Goat', emoji: '🐐' },
+                    { value: 'Sheep', label: 'Sheep', emoji: '🐑' },
+                    { value: 'Poultry', label: 'Poultry', emoji: '🐔' }
+                  ]; %>
+                  <% speciesList.forEach((sp, idx) => { %>
+                    <label class="cursor-pointer">
+                      <input type="radio" name="species" value="<%= sp.value %>" <%= idx === 0 ? 'required' : '' %> class="peer sr-only species-radio">
+                      <div class="chip-card py-3">
+                        <span class="text-2xl" aria-hidden="true"><%= sp.emoji %></span>
+                        <span class="text-xs font-bold"><%= sp.label %></span>
+                      </div>
+                    </label>
+                  <% }) %>
+                </div>
+              </div>
+            </div>
+          </section>
 
-                        <div>
-                            <label for="species" class="block text-sm font-medium text-gray-700 mb-1">
-                                Species <span class="text-red-500">*</span>
-                            </label>
-                            <select id="species" name="species" required class="input-field">
-                                <option value="">Select species</option>
-                                <option value="Cow">Cow</option>
-                                <option value="Buffalo">Buffalo</option>
-                                <option value="Goat">Goat</option>
-                                <option value="Sheep">Sheep</option>
-                                <option value="Poultry">Poultry</option>
-                            </select>
-                        </div>
+          <!-- Step 2: Breed, Lineage & Age -->
+          <section class="form-section-card">
+            <div class="flex items-center gap-3 mb-5">
+              <span class="w-8 h-8 rounded-xl bg-brand-gradient text-white text-xs font-extrabold flex items-center justify-center">2</span>
+              <div>
+                <h2 class="text-base font-bold text-slate-900">Breed &amp; Lineage Details</h2>
+                <p class="text-xs text-slate-500">Helps buyers verify breed purity and farm traceability</p>
+              </div>
+            </div>
 
-                        <div>
-                            <label for="breed" class="block text-sm font-medium text-gray-700 mb-1">
-                                Breed
-                            </label>
-                            <input type="text" id="breed" name="breed" class="input-field"
-                                placeholder="e.g., Gir, Holstein">
-                        </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="breed" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Breed</label>
+                <input type="text" id="breed" name="breed" class="input-modern" placeholder="e.g., Gir, Sahiwal, Murrah">
+              </div>
 
-                        <div>
-                            <label for="geneticLineage" class="block text-sm font-medium text-gray-700 mb-1">
-                                Genetic Lineage
-                            </label>
-                            <input type="text" id="geneticLineage" name="geneticLineage" class="input-field"
-                                placeholder="e.g., Sire #402">
-                        </div>
+              <div>
+                <label for="geneticLineage" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Genetic Lineage</label>
+                <input type="text" id="geneticLineage" name="geneticLineage" class="input-modern" placeholder="e.g., Sire #402 / Dam #118">
+              </div>
 
-                        <div>
-                            <label for="dateOfBirth" class="block text-sm font-medium text-gray-700 mb-1">
-                                Date of Birth
-                            </label>
-                            <input type="date" id="dateOfBirth" name="dateOfBirth" class="input-field">
-                        </div>
-                    </div>
+              <div class="sm:col-span-2">
+                <label for="dateOfBirth" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Date of Birth</label>
+                <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                  <input type="date" id="dateOfBirth" name="dateOfBirth" class="input-modern sm:max-w-xs">
+                  <span id="agePreview" class="hidden px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold"></span>
+                </div>
+              </div>
+            </div>
+          </section>
 
-                    <div class="mt-6 flex space-x-4">
-                        <button type="submit" class="flex-1 btn-primary">
-                            Add Animal
-                        </button>
-                        <a href="/dashboard" class="flex-1 btn-secondary text-center">
-                            Cancel
-                        </a>
-                    </div>
+          <!-- Actions -->
+          <div class="flex flex-col-reverse sm:flex-row gap-3">
+            <a href="/dashboard" class="btn-ghost sm:w-40">Cancel</a>
+            <button type="submit" class="btn-primary flex-1 py-3.5 text-base">
+              Issue Digital Passport
+            </button>
+          </div>
         </form>
+
+        <!-- Live Passport Preview Sidebar -->
+        <aside class="lg:col-span-4 lg:sticky lg:top-6">
+          <div class="stat-card border-t-4 border-t-emerald-400">
+            <div class="flex items-center justify-between mb-4">
+              <span class="label-caps text-emerald-400">Live Passport Preview</span>
+              <span class="badge-biosafe text-[10px]">✓ Healthy</span>
+            </div>
+            <p id="previewTag" class="text-2xl font-extrabold text-white tracking-tight">IND-COW-104</p>
+            <p id="previewMeta" class="text-xs text-slate-300 mt-1">Select species • Breed pending</p>
+
+            <div class="mt-5 pt-4 border-t border-white/10 space-y-2.5 text-xs">
+              <div class="flex justify-between">
+                <span class="text-slate-400">Initial Health Score</span>
+                <span class="font-bold text-emerald-400">100 / 100</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Bio-Safety Status</span>
+                <span class="font-bold text-white">Cleared</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Lineage</span>
+                <span id="previewLineage" class="font-semibold text-slate-200 truncate max-w-[140px]">—</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
     </main>
+
+    <%- include('../partials/footer') %>
+  </div>
+
+  <script>
+    const tagInput = document.getElementById('tagId');
+    const breedInput = document.getElementById('breed');
+    const lineageInput = document.getElementById('geneticLineage');
+    const dobInput = document.getElementById('dateOfBirth');
+
+    function updatePreview() {
+      const tag = tagInput.value.trim().toUpperCase() || 'IND-COW-104';
+      const checkedSp = document.querySelector('.species-radio:checked');
+      const sp = checkedSp ? checkedSp.value : 'Select species';
+      const br = breedInput.value.trim() || 'Breed not set';
+      document.getElementById('previewTag').textContent = tag;
+      document.getElementById('previewMeta').textContent = `${sp} • ${br}`;
+      document.getElementById('previewLineage').textContent = lineageInput.value.trim() || '—';
+    }
+
+    function generateSampleTag() {
+      const checkedSp = document.querySelector('.species-radio:checked');
+      const code = checkedSp ? checkedSp.value.slice(0, 3).toUpperCase() : 'COW';
+      const num = Math.floor(100 + Math.random() * 899);
+      tagInput.value = `IND-${code}-${num}`;
+      updatePreview();
+    }
+
+    tagInput.addEventListener('input', updatePreview);
+    breedInput.addEventListener('input', updatePreview);
+    lineageInput.addEventListener('input', updatePreview);
+    document.querySelectorAll('.species-radio').forEach(r => r.addEventListener('change', updatePreview));
+
+    dobInput.addEventListener('change', () => {
+      const badge = document.getElementById('agePreview');
+      if (!dobInput.value) { badge.classList.add('hidden'); return; }
+      const dob = new Date(dobInput.value);
+      const months = Math.max(0, Math.floor((Date.now() - dob.getTime()) / (1000 * 60 * 60 * 24 * 30.4)));
+      const yrs = Math.floor(months / 12);
+      const remM = months % 12;
+      badge.textContent = yrs > 0 ? `Age: ${yrs}y ${remM}m` : `Age: ${remM} month(s)`;
+      badge.classList.remove('hidden');
+    });
+  </script>
 </body>
 
 </html>

@@ -1,283 +1,128 @@
-<!DOCTYPE html>
-<html lang="en">
+<%- include('../partials/head', { pageTitle: 'Daily Biosecurity Compliance - JeevBandhu' }) %>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Daily Compliance Tracker - JeevBandhu</title>
-    <link rel="stylesheet" href="/css/output.css">
-    <style>
-        .dropdown {
-            position: relative;
-            display: inline-block;
-        }
+<body class="bg-soft-sage min-h-screen font-sans">
+  <%- include('../partials/farmer-sidebar', { activePage: 'compliance' }) %>
+  <%- include('../partials/toast') %>
 
-        .dropdown-content {
-            display: none;
-            position: absolute;
-            background-color: white;
-            min-width: 200px;
-            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
-            border-radius: 8px;
-            z-index: 100;
-            top: 100%;
-            left: 0;
-            margin-top: 0px;
-            /* Remove gap */
-            padding-top: 8px;
-            /* Add internal padding instead */
-        }
+  <div class="lg:ml-64 min-h-screen flex flex-col">
+    <main class="flex-1 w-full px-5 sm:px-8 lg:px-10 py-6 lg:py-8">
 
-        .dropdown-content a {
-            color: #374151;
-            padding: 12px 16px;
-            text-decoration: none;
-            display: block;
-            transition: background-color 0.2s;
-        }
+      <!-- Header -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-7">
+        <div>
+          <p class="label-caps text-emerald-700 mb-1">Daily Biosecurity Protocol</p>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Compliance Tracker</h1>
+          <p class="text-sm text-slate-500 mt-1">Complete your daily farm sanitation &amp; herd inspection checklist</p>
+        </div>
 
-        .dropdown-content a:hover {
-            background-color: #f3f4f6;
-            color: #059669;
-        }
+        <div class="flex items-center gap-3 bg-white px-4 py-2.5 rounded-2xl border border-emerald-100 shadow-sm">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">7-Day Avg:</span>
+          <span class="text-lg font-extrabold text-emerald-700"><%= averageScore %>%</span>
+        </div>
+      </div>
 
-        .dropdown-content a:first-child {
-            border-top-left-radius: 8px;
-            border-top-right-radius: 8px;
-        }
-
-        .dropdown-content a:last-child {
-            border-bottom-left-radius: 8px;
-            border-bottom-right-radius: 8px;
-        }
-
-        .dropdown:hover .dropdown-content {
-            display: block;
-        }
-
-        .dropdown-trigger {
-            cursor: pointer;
-            user-select: none;
-        }
-
-        /* Ensure dropdown stays visible when hovering over content */
-        .dropdown-content:hover {
-            display: block;
-        }
-
-        .checkbox-item {
-            display: flex;
-            align-items: center;
-            padding: 16px;
-            border-bottom: 1px solid #e5e7eb;
-            transition: background-color 0.2s;
-        }
-
-        .checkbox-item:hover {
-            background-color: #f9fafb;
-        }
-
-        .checkbox-item:last-child {
-            border-bottom: none;
-        }
-
-        .checkbox-input {
-            width: 20px;
-            height: 20px;
-            margin-right: 12px;
-            cursor: pointer;
-        }
-    </style>
-</head>
-
-<body class="bg-gray-50">
-    <!-- Navigation -->
-    <nav class="bg-white shadow-md sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-16">
-                <a href="/dashboard" class="text-2xl font-bold text-emerald-600">🐄 JeevBandhu</a>
-                <div class="flex items-center space-x-6">
-                    <a href="/dashboard" class="text-gray-700 hover:text-emerald-600 transition">🏠 Dashboard</a>
-
-                    <!-- Farm Management Dropdown -->
-                    <div class="dropdown">
-                        <span class="dropdown-trigger text-emerald-600 font-semibold">🌾 Farm ▾</span>
-                        <div class="dropdown-content">
-                            <a href="/animals/add">➕ Add Animal</a>
-                            <a href="/dashboard">📊 My Animals</a>
-
-                            <a href="/ai-assistant">🩺 AI Diagnosis</a>
-                            <a href="/guide/medicine-guide">💊 Medicine Guide</a>
-                            <a href="/compliance">✅ Biosecurity</a>
-                        </div>
-                    </div>
-
-                    <!-- Commerce Dropdown -->
-                    <div class="dropdown">
-                        <span class="dropdown-trigger text-gray-700 hover:text-emerald-600 transition">💼 Commerce
-                            ▾</span>
-                        <div class="dropdown-content">
-                            <a href="/marketplace">🛒 Browse Marketplace</a>
-                            <a href="/list-product">➕ List Product</a>
-                            <a href="/my-products">📦 My Products</a>
-                            <a href="/orders/sales">💰 Sales</a>
-                        </div>
-                    </div>
-
-                    <a href="/community" class="text-gray-700 hover:text-emerald-600 transition">👥 Community</a>
-                    <span class="text-gray-600">Hi, <%= user.name %></span>
-                    <form action="/logout" method="POST" class="inline">
-                        <button type="submit" class="text-red-600 hover:text-red-700 transition">Logout</button>
-                    </form>
-                </div>
+      <!-- Score Hero Card -->
+      <div class="stat-card mb-8 border-t-4 border-t-emerald-400">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div>
+            <span class="label-caps text-emerald-400">Today's Biosecurity Index</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-1">Sanitation &amp; Herd Safety Score</h2>
+            <p class="text-xs text-slate-300 mt-1.5 max-w-lg">
+              Keeping daily compliance above 80% directly improves your farm's overall bio-safety standing and buyer confidence.
+            </p>
+            <div class="mt-4 w-full max-w-md bg-white/10 rounded-full h-2.5 overflow-hidden">
+              <div id="scoreProgressBar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-300 transition-all duration-500" style="width: <%= score %>%"></div>
             </div>
-        </div>
-    </nav>
+          </div>
 
-    <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <!-- Header -->
-        <div class="mb-8">
-            <h1 class="text-3xl font-bold text-gray-900">Daily Compliance Tracker</h1>
-            <p class="text-gray-600 mt-2">Complete your daily biosecurity checklist</p>
-        </div>
-
-        <!-- Compliance Score Card -->
-        <div class="card mb-8 bg-gradient-to-r from-emerald-50 to-green-50 border-2 border-emerald-200">
-            <div class="flex justify-between items-center">
-                <div>
-                    <h2 class="text-xl font-bold text-gray-900 mb-1">Today's Compliance Score</h2>
-                    <p class="text-sm text-gray-600">7-Day Average: <%= averageScore %>%</p>
-                </div>
-                <div class="text-right">
-                    <div id="scoreDisplay"
-                        class="text-5xl font-bold <%= score >= 80 ? 'text-green-600' : score >= 50 ? 'text-yellow-600' : 'text-red-600' %>">
-                        <%= score %>%
-                    </div>
-                </div>
+          <div class="flex items-center gap-4 shrink-0">
+            <div id="scoreDisplay" class="text-5xl font-extrabold tabular-nums <%= score >= 80 ? 'text-emerald-400' : score >= 50 ? 'text-amber-400' : 'text-red-400' %>">
+              <%= score %>%
             </div>
+          </div>
         </div>
+      </div>
 
-        <!-- Water Section -->
-        <div class="card mb-6">
-            <div class="flex items-center mb-4 pb-4 border-b border-gray-200">
-                <span class="text-3xl mr-3">💧</span>
-                <h3 class="text-xl font-bold text-gray-900">Water</h3>
-            </div>
-            <% checklist.water.forEach(item=> { %>
-                <div class="checkbox-item">
-                    <input type="checkbox" class="checkbox-input" id="<%= item.id %>"
-                        <%=completedItems.includes(item.id) ? 'checked' : '' %>
-                    onchange="toggleItem('<%= item.id %>')">
-                        <div class="flex-1">
-                            <label for="<%= item.id %>" class="font-medium text-gray-900 cursor-pointer">
-                                <%= item.name %>
-                            </label>
-                            <p class="text-sm text-gray-500">
-                                <%= item.frequency %>
-                            </p>
-                        </div>
-                </div>
-                <% }) %>
-        </div>
+      <!-- Checklist Grid -->
+      <% const sections = [
+        { key: 'water', title: 'Water Hygiene', badge: 'Sanitation', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21"/>' },
+        { key: 'feed', title: 'Feed & Storage', badge: 'Nutrition', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4"/>' },
+        { key: 'biosecurity', title: 'Perimeter Biosecurity', badge: 'Containment', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>' },
+        { key: 'health', title: 'Daily Herd Inspection', badge: 'Clinical', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"/>' }
+      ]; %>
 
-        <!-- Feed Section -->
-        <div class="card mb-6">
-            <div class="flex items-center mb-4 pb-4 border-b border-gray-200">
-                <span class="text-3xl mr-3">🌾</span>
-                <h3 class="text-xl font-bold text-gray-900">Feed</h3>
-            </div>
-            <% checklist.feed.forEach(item=> { %>
-                <div class="checkbox-item">
-                    <input type="checkbox" class="checkbox-input" id="<%= item.id %>"
-                        <%=completedItems.includes(item.id) ? 'checked' : '' %>
-                    onchange="toggleItem('<%= item.id %>')">
-                        <div class="flex-1">
-                            <label for="<%= item.id %>" class="font-medium text-gray-900 cursor-pointer">
-                                <%= item.name %>
-                            </label>
-                            <p class="text-sm text-gray-500">
-                                <%= item.frequency %>
-                            </p>
-                        </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <% sections.forEach(sec => { %>
+          <div class="form-section-card">
+            <div class="flex items-center justify-between pb-4 mb-4 border-b border-emerald-100">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center border border-emerald-100">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><%- sec.icon %></svg>
                 </div>
-                <% }) %>
-        </div>
+                <h3 class="text-lg font-extrabold text-slate-900"><%= sec.title %></h3>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold uppercase tracking-wider"><%= sec.badge %></span>
+            </div>
 
-        <!-- Biosecurity Section -->
-        <div class="card mb-6">
-            <div class="flex items-center mb-4 pb-4 border-b border-gray-200">
-                <span class="text-3xl mr-3">🛡️</span>
-                <h3 class="text-xl font-bold text-gray-900">Biosecurity</h3>
+            <div class="space-y-3">
+              <% (checklist[sec.key] || []).forEach(item => { const checked = completedItems.includes(item.id); %>
+                <label for="<%= item.id %>" class="flex items-center gap-3.5 p-3.5 rounded-xl border transition-all cursor-pointer <%= checked ? 'bg-emerald-50/70 border-emerald-300' : 'bg-white border-slate-200 hover:border-emerald-200' %>" id="row-<%= item.id %>">
+                  <input type="checkbox" id="<%= item.id %>" <%= checked ? 'checked' : '' %> onchange="toggleItem('<%= item.id %>')"
+                    class="w-5 h-5 rounded-md border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer">
+                  <div class="flex-1 min-w-0">
+                    <span class="block text-sm font-semibold text-slate-900"><%= item.name %></span>
+                    <span class="text-xs text-slate-500"><%= item.frequency %> check</span>
+                  </div>
+                  <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full <%= checked ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-500' %>" id="pill-<%= item.id %>">
+                    <%= checked ? 'Done' : 'Pending' %>
+                  </span>
+                </label>
+              <% }) %>
             </div>
-            <% checklist.biosecurity.forEach(item=> { %>
-                <div class="checkbox-item">
-                    <input type="checkbox" class="checkbox-input" id="<%= item.id %>"
-                        <%=completedItems.includes(item.id) ? 'checked' : '' %>
-                    onchange="toggleItem('<%= item.id %>')">
-                        <div class="flex-1">
-                            <label for="<%= item.id %>" class="font-medium text-gray-900 cursor-pointer">
-                                <%= item.name %>
-                            </label>
-                            <p class="text-sm text-gray-500">
-                                <%= item.frequency %>
-                            </p>
-                        </div>
-                </div>
-                <% }) %>
-        </div>
-
-        <!-- Health Section -->
-        <div class="card mb-6">
-            <div class="flex items-center mb-4 pb-4 border-b border-gray-200">
-                <span class="text-3xl mr-3">🏥</span>
-                <h3 class="text-xl font-bold text-gray-900">Health</h3>
-            </div>
-            <% checklist.health.forEach(item=> { %>
-                <div class="checkbox-item">
-                    <input type="checkbox" class="checkbox-input" id="<%= item.id %>"
-                        <%=completedItems.includes(item.id) ? 'checked' : '' %>
-                    onchange="toggleItem('<%= item.id %>')">
-                        <div class="flex-1">
-                            <label for="<%= item.id %>" class="font-medium text-gray-900 cursor-pointer">
-                                <%= item.name %>
-                            </label>
-                            <p class="text-sm text-gray-500">
-                                <%= item.frequency %>
-                            </p>
-                        </div>
-                </div>
-                <% }) %>
-        </div>
+          </div>
+        <% }) %>
+      </div>
     </main>
 
-    <script>
-        async function toggleItem(itemId) {
-            try {
-                const response = await fetch('/api/compliance/toggle', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ itemId })
-                });
+    <%- include('../partials/footer') %>
+  </div>
 
-                const result = await response.json();
+  <script>
+    async function toggleItem(itemId) {
+      const cb = document.getElementById(itemId);
+      const row = document.getElementById('row-' + itemId);
+      const pill = document.getElementById('pill-' + itemId);
+      try {
+        const res = await fetch('/api/compliance/toggle', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ itemId })
+        });
+        const result = await res.json();
+        if (result.success) {
+          const scoreDisplay = document.getElementById('scoreDisplay');
+          const bar = document.getElementById('scoreProgressBar');
+          scoreDisplay.textContent = result.score + '%';
+          scoreDisplay.className = 'text-5xl font-extrabold tabular-nums ' + (result.score >= 80 ? 'text-emerald-400' : result.score >= 50 ? 'text-amber-400' : 'text-red-400');
+          if (bar) bar.style.width = result.score + '%';
 
-                if (result.success) {
-                    // Update score display
-                    const scoreDisplay = document.getElementById('scoreDisplay');
-                    scoreDisplay.textContent = result.score + '%';
-
-                    // Update color based on score
-                    scoreDisplay.className = result.score >= 80 ? 'text-5xl font-bold text-green-600' :
-                        result.score >= 50 ? 'text-5xl font-bold text-yellow-600' :
-                            'text-5xl font-bold text-red-600';
-                } else {
-                    alert(`❌ ${result.error}`);
-                }
-            } catch (error) {
-                alert('❌ Failed to update compliance. Please try again.');
-            }
+          const isDone = cb.checked;
+          if (row) row.className = 'flex items-center gap-3.5 p-3.5 rounded-xl border transition-all cursor-pointer ' + (isDone ? 'bg-emerald-50/70 border-emerald-300' : 'bg-white border-slate-200 hover:border-emerald-200');
+          if (pill) {
+            pill.textContent = isDone ? 'Done' : 'Pending';
+            pill.className = 'text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ' + (isDone ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-500');
+          }
+          showToast(`Compliance score updated to ${result.score}%`, 'success');
+        } else {
+          cb.checked = !cb.checked;
+          showToast(result.error || 'Update failed', 'error');
         }
-    </script>
+      } catch {
+        cb.checked = !cb.checked;
+        showToast('Failed to update compliance', 'error');
+      }
+    }
+  </script>
 </body>
 
 </html>

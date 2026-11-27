@@ -1,159 +1,123 @@
-<!DOCTYPE html>
-<html lang="en">
+<%- include('../partials/head', { pageTitle: 'My Products - JeevBandhu' }) %>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Products - JeevBandhu</title>
-    <link rel="stylesheet" href="/css/output.css">
-</head>
+<body class="bg-soft-sage min-h-screen font-sans">
+  <%- include('../partials/farmer-sidebar', { activePage: 'my-products' }) %>
+  <%- include('../partials/toast') %>
 
-<body class="bg-gray-50">
-    <!-- Navigation -->
-    <nav class="bg-white shadow-md">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-16">
-                <a href="/dashboard" class="text-2xl font-bold text-emerald-600">🐄 JeevBandhu</a>
-                <div class="flex items-center space-x-6">
-                    <a href="/dashboard" class="text-gray-700 hover:text-emerald-600 transition">Dashboard</a>
-                    <a href="/list-product" class="text-gray-700 hover:text-emerald-600 transition">List Product</a>
-                    <a href="/marketplace" class="text-gray-700 hover:text-emerald-600 transition">Marketplace</a>
-                    <span class="text-gray-600">Hi, <%= user.name %></span>
-                    <form action="/logout" method="POST" class="inline">
-                        <button type="submit" class="text-red-600 hover:text-red-700 transition">Logout</button>
-                    </form>
-                </div>
-            </div>
+  <div class="lg:ml-64 min-h-screen flex flex-col">
+    <main class="flex-1 w-full px-5 sm:px-8 lg:px-10 py-6 lg:py-8">
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-7">
+        <div>
+          <p class="label-caps text-emerald-700 mb-1">Inventory Catalog</p>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">My Products</h1>
+          <p class="text-sm text-slate-500 mt-1">Manage active bio-safe listings visible to marketplace buyers</p>
         </div>
-    </nav>
+        <a href="/list-product" class="btn-primary">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+          List New Product
+        </a>
+      </div>
 
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div class="mb-8">
-            <h1 class="text-3xl font-bold text-gray-900">My Products</h1>
-            <p class="text-gray-600 mt-2">Manage your marketplace listings</p>
+      <% if (products.length === 0) { %>
+        <div class="glass-card text-center py-16 px-6">
+          <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4"/></svg>
+          </div>
+          <h2 class="text-xl font-extrabold text-slate-900 mb-2">No products listed yet</h2>
+          <p class="text-sm text-slate-500 mb-6">Link a healthy animal and publish your first bio-safe listing.</p>
+          <a href="/list-product" class="btn-primary">List Product</a>
         </div>
-
-        <% if (products.length===0) { %>
-            <div class="text-center py-16">
-                <div class="text-6xl mb-4">📦</div>
-                <h2 class="text-2xl font-bold text-gray-900 mb-2">No products listed yet</h2>
-                <p class="text-gray-600 mb-6">Start selling by listing your first product</p>
-                <a href="/list-product" class="btn-primary">List Product</a>
-            </div>
-            <% } else { %>
-                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    <% products.forEach(product=> { %>
-                        <div class="card">
-                            <div class="flex justify-between items-start mb-3">
-                                <h3 class="text-xl font-bold text-gray-900">
-                                    <%= product.productType %>
-                                </h3>
-                                <span class="badge-verified">✅ Verified</span>
-                            </div>
-
-                            <div class="space-y-2 text-sm mb-4">
-                                <% // Handle both old and new product schemas const
-                                    hasQuantitySystem=product.pricePerUnit !==undefined && product.totalQuantity
-                                    !==undefined; const availableQty=hasQuantitySystem ? (product.totalQuantity -
-                                    (product.quantitySold || 0)) : null; %>
-
-                                    <% if (hasQuantitySystem) { %>
-                                        <!-- New quantity-based system -->
-                                        <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-3 mb-2">
-                                            <div class="flex justify-between items-center">
-                                                <span class="text-gray-700">Price per <%= product.unit %>:</span>
-                                                <span class="font-bold text-emerald-600 text-lg">₹<%=
-                                                        product.pricePerUnit.toFixed(2) %></span>
-                                            </div>
-                                            <div class="flex justify-between items-center mt-2">
-                                                <span class="text-gray-700">Stock Status:</span>
-                                                <span
-                                                    class="font-semibold <%= availableQty < product.totalQuantity * 0.2 ? 'text-red-600' : 'text-gray-900' %>">
-                                                    <%= availableQty.toFixed(1) %> / <%= product.totalQuantity %>
-                                                            <%= product.unit %>
-                                                </span>
-                                            </div>
-                                            <% if (product.quantitySold> 0) { %>
-                                                <div class="text-xs text-gray-600 mt-1">
-                                                    Sold: <%= product.quantitySold %>
-                                                        <%= product.unit %>
-                                                </div>
-                                                <% } %>
-                                        </div>
-                                        <% } else { %>
-                                            <!-- Old fixed-price system (backwards compatibility) -->
-                                            <div class="text-gray-600">
-                                                <span>Quantity:</span>
-                                                <span class="font-semibold ml-2">
-                                                    <%= product.quantity %>
-                                                        <%= product.unit %>
-                                                </span>
-                                            </div>
-                                            <div class="text-gray-600">
-                                                <span>Price:</span>
-                                                <span class="font-semibold ml-2 text-lg">₹<%= product.price.toFixed(2)
-                                                        %></span>
-                                            </div>
-                                            <% } %>
-
-                                                <% if (product.animal) { %>
-                                                    <div class="text-gray-600">
-                                                        <span>Source:</span>
-                                                        <span class="font-semibold ml-2">
-                                                            <%= product.animal.tagId %>
-                                                        </span>
-                                                    </div>
-                                                    <% } %>
-
-                                                        <% if (product.description) { %>
-                                                            <p class="text-gray-600 mt-2">
-                                                                <%= product.description %>
-                                                            </p>
-                                                            <% } %>
-                            </div>
-
-                            <div class="flex justify-between items-center">
-                                <div class="text-xs text-gray-500">
-                                    Listed: <%= new Date(product.createdAt).toLocaleDateString() %>
-                                </div>
-                                <button onclick="deleteProduct('<%= product._id %>', '<%= product.productType %>')"
-                                    class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition text-sm font-medium">
-                                    🗑️ Delete
-                                </button>
-                            </div>
-                        </div>
-                        <% }) %>
+      <% } else { %>
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+          <% products.forEach(product => {
+            const hasQuantitySystem = product.pricePerUnit !== undefined && product.totalQuantity !== undefined;
+            const availableQty = hasQuantitySystem ? Math.max(0, product.totalQuantity - (product.quantitySold || 0)) : 0;
+            const pct = hasQuantitySystem && product.totalQuantity > 0 ? Math.min(100, Math.round((availableQty / product.totalQuantity) * 100)) : 100;
+          %>
+            <div class="card-premium flex flex-col justify-between">
+              <div>
+                <div class="flex items-start justify-between gap-3 mb-4">
+                  <div>
+                    <h3 class="text-xl font-extrabold text-slate-900"><%= product.productType %></h3>
+                    <% if (product.animal) { %>
+                      <p class="text-xs font-semibold text-emerald-700 mt-0.5">Source: <%= product.animal.tagId %> (<%= product.animal.species %>)</p>
+                    <% } %>
+                  </div>
+                  <span class="badge-biosafe shrink-0">✓ BioSafe</span>
                 </div>
+
+                <% if (hasQuantitySystem) { %>
+                  <div class="bg-emerald-50/70 border border-emerald-100 rounded-2xl p-4 mb-4">
+                    <div class="flex justify-between items-baseline mb-2">
+                      <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Price / <%= product.unit %></span>
+                      <span class="text-2xl font-extrabold text-emerald-700">₹<%= product.pricePerUnit.toFixed(2) %></span>
+                    </div>
+                    <div class="flex justify-between text-xs text-slate-600 mb-1.5">
+                      <span>Remaining Stock</span>
+                      <span class="font-bold <%= pct < 20 ? 'text-red-600' : 'text-slate-900' %>"><%= availableQty.toFixed(1) %> / <%= product.totalQuantity %> <%= product.unit %></span>
+                    </div>
+                    <div class="w-full h-2 rounded-full bg-white overflow-hidden border border-emerald-100">
+                      <div class="h-full rounded-full <%= pct < 20 ? 'bg-red-500' : 'bg-emerald-500' %>" style="width: <%= pct %>%"></div>
+                    </div>
+                    <% if (product.quantitySold > 0) { %>
+                      <p class="text-[11px] text-slate-500 mt-2">Sold so far: <strong><%= product.quantitySold %> <%= product.unit %></strong></p>
+                    <% } %>
+                  </div>
+                <% } else { %>
+                  <div class="bg-emerald-50/70 border border-emerald-100 rounded-2xl p-4 mb-4 flex justify-between items-center">
+                    <span class="text-xs font-semibold text-slate-600"><%= product.quantity %> <%= product.unit %></span>
+                    <span class="text-xl font-extrabold text-emerald-700">₹<%= (product.price || 0).toFixed(2) %></span>
+                  </div>
                 <% } %>
+
+                <% if (product.description) { %>
+                  <p class="text-xs text-slate-600 mb-4 line-clamp-2"><%= product.description %></p>
+                <% } %>
+              </div>
+
+              <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+                <span class="text-[11px] text-slate-400">Listed <%= new Date(product.createdAt).toLocaleDateString('en-IN') %></span>
+                <button type="button" onclick="deleteProduct('<%= product._id %>', '<%= product.productType %>')" class="px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-200 text-xs font-bold transition">
+                  Delete Listing
+                </button>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
     </main>
 
-    <script>
-        async function deleteProduct(productId, productType) {
-            if (!confirm(`Are you sure you want to delete this ${productType} listing?\n\nThis action cannot be undone.`)) {
-                return;
+    <%- include('../partials/footer') %>
+  </div>
+
+  <script>
+    function deleteProduct(productId, productType) {
+      showConfirmModal({
+        title: `Delete ${productType}?`,
+        message: `Are you sure you want to remove "${productType}" from the Bio-Safe Marketplace? This action cannot be undone.`,
+        confirmText: 'Delete Listing',
+        variant: 'danger',
+        onConfirm: async () => {
+          try {
+            const res = await fetch(`/products/${productId}`, {
+              method: 'DELETE',
+              headers: { 'Content-Type': 'application/json' }
+            });
+            const result = await res.json();
+            if (result.success) {
+              showToast({ title: 'Listing Removed', message: `${productType} was deleted from your products.`, type: 'success' });
+              setTimeout(() => window.location.reload(), 650);
+            } else {
+              showToast(result.error || 'Failed to delete listing', 'error');
             }
-
-            try {
-                const response = await fetch(`/products/${productId}`, {
-                    method: 'DELETE',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    }
-                });
-
-                const result = await response.json();
-
-                if (result.success) {
-                    alert('✅ Product deleted successfully!');
-                    window.location.reload();
-                } else {
-                    alert('❌ ' + result.error);
-                }
-            } catch (error) {
-                alert('❌ Failed to delete product. Please try again.');
-            }
+          } catch {
+            showToast('Network error deleting listing', 'error');
+          }
         }
-    </script>
+      });
+    }
+  </script>
 </body>
 
 </html>

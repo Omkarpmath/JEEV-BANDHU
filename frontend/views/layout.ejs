@@ -5,119 +5,110 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>JeevBandhu - Livestock Health Management</title>
-
-  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-    rel="stylesheet">
-
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/output.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 </head>
 
-<body class="bg-surface-light min-h-screen font-sans">
-  <!-- Scroll progress bar -->
+<body class="bg-soft-sage min-h-screen font-sans flex flex-col">
   <div id="scroll-progress"></div>
 
-  <!-- Subtle emerald dot-grid background -->
-  <div class="fixed inset-0 -z-10 opacity-20 pointer-events-none">
-    <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <pattern id="dot-grid" width="40" height="40" patternUnits="userSpaceOnUse">
-          <circle cx="20" cy="20" r="1.5" fill="#10b981" opacity="0.35" />
-        </pattern>
-      </defs>
-      <rect width="100%" height="100%" fill="url(#dot-grid)" />
-    </svg>
-  </div>
-
-  <!-- Glassmorphism Navigation -->
-  <nav class="nav-glass sticky top-0 z-50">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  <!-- Floating Glass Navbar -->
+  <header class="sticky top-0 z-50 px-5 sm:px-10 lg:px-14 pt-3">
+    <nav class="w-full glass-nav rounded-2xl border border-emerald-200/60 px-4 sm:px-6">
       <div class="flex justify-between items-center h-16">
-        <a href="/" class="flex items-center gap-2 text-xl font-extrabold gradient-text hover:scale-105 transition-transform duration-300">
-          <span class="text-2xl">🐄</span> JeevBandhu
+        <a href="/" class="flex items-center gap-2.5 group">
+          <div class="w-9 h-9 rounded-xl bg-brand-gradient flex items-center justify-center text-white shadow-sm group-hover:scale-105 transition-transform">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
+            </svg>
+          </div>
+          <span class="text-xl font-extrabold tracking-tight gradient-text">JeevBandhu</span>
         </a>
 
         <!-- Desktop Navigation -->
         <div class="hidden md:flex items-center gap-6">
           <% if (user) { %>
-            <% if (user.role==='farmer' ) { %>
+            <% if (user.role === 'farmer') { %>
               <a href="/dashboard" class="nav-link">Dashboard</a>
               <a href="/animals/add" class="nav-link">Add Animal</a>
               <a href="/list-product" class="nav-link">List Product</a>
               <a href="/my-products" class="nav-link">My Products</a>
-              <% } %>
-                <a href="/marketplace" class="nav-link">Marketplace</a>
-                <span class="px-3 py-1.5 bg-emerald-50 text-emerald-800 rounded-full text-sm font-semibold">Hi, <%= user.name
-                    || 'User' %></span>
-                <form action="/logout" method="POST" class="inline">
-                  <button type="submit"
-                    class="text-red-600 hover:text-red-700 font-medium transition">Logout</button>
-                </form>
-                <% } else { %>
-                  <a href="/login" class="nav-link">Login</a>
-                  <a href="/register" class="btn-primary">Get Started</a>
-                  <% } %>
+            <% } else { %>
+              <a href="/orders/my-orders" class="nav-link">My Orders</a>
+            <% } %>
+            <a href="/marketplace" class="nav-link">Marketplace</a>
+            <span class="px-3.5 py-1.5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-full text-xs font-bold">
+              <%= user.name || 'User' %>
+            </span>
+            <form action="/logout" method="POST" class="inline">
+              <button type="submit" class="text-red-600 hover:text-red-700 text-sm font-semibold transition">Logout</button>
+            </form>
+          <% } else { %>
+            <a href="/login" class="nav-link">Login</a>
+            <a href="/register" class="btn-primary py-2.5 px-5">Get Started</a>
+          <% } %>
         </div>
 
-        <!-- Mobile Hamburger Button -->
-        <button id="mobileMenuBtn"
-          class="md:hidden flex flex-col justify-center items-center w-10 h-10 hamburger z-50 relative" aria-label="Menu">
-          <span class="block w-6 h-0.5 bg-gray-700 mb-1"></span>
-          <span class="block w-6 h-0.5 bg-gray-700 mb-1"></span>
-          <span class="block w-6 h-0.5 bg-gray-700"></span>
+        <!-- Mobile Hamburger -->
+        <button id="mobileMenuBtn" type="button" class="md:hidden flex flex-col justify-center items-center w-10 h-10 rounded-xl border border-emerald-100 bg-white hamburger" aria-label="Menu">
+          <span class="block w-5 h-0.5 bg-slate-700 mb-1"></span>
+          <span class="block w-5 h-0.5 bg-slate-700 mb-1"></span>
+          <span class="block w-5 h-0.5 bg-slate-700"></span>
         </button>
       </div>
-    </div>
+    </nav>
+  </header>
 
-    <!-- Mobile Menu Overlay -->
-    <div id="mobileMenu" class="mobile-menu hidden fixed top-0 right-0 h-full w-72 bg-white shadow-2xl z-40 md:hidden overflow-y-auto">
-      <div class="flex flex-col p-6 pt-20 space-y-1">
-        <% if (user) { %>
-          <% if (user.role==='farmer' ) { %>
-            <a href="/dashboard"
-              class="text-gray-700 hover:text-emerald-600 font-medium py-2.5 border-b border-gray-100">Dashboard</a>
-            <a href="/animals/add"
-              class="text-gray-700 hover:text-emerald-600 font-medium py-2.5 border-b border-gray-100">Add Animal</a>
-            <a href="/list-product"
-              class="text-gray-700 hover:text-emerald-600 font-medium py-2.5 border-b border-gray-100">List Product</a>
-            <a href="/my-products"
-              class="text-gray-700 hover:text-emerald-600 font-medium py-2.5 border-b border-gray-100">My Products</a>
-            <% } %>
-              <a href="/marketplace"
-                class="text-gray-700 hover:text-emerald-600 font-medium py-2.5 border-b border-gray-100">Marketplace</a>
-              <span class="text-emerald-800 font-semibold px-3 py-2 bg-emerald-50 rounded-full text-center mt-2">Hi, <%=
-                  user.name || 'User' %></span>
-              <form action="/logout" method="POST" class="inline">
-                <button type="submit"
-                  class="w-full text-left text-red-600 hover:text-red-700 font-medium py-2.5">Logout</button>
-              </form>
-              <% } else { %>
-                <a href="/login"
-                  class="text-gray-700 hover:text-emerald-600 font-medium py-2.5 border-b border-gray-100">Login</a>
-                <a href="/register" class="btn-primary text-center mt-2">Get Started</a>
-                <% } %>
-      </div>
+  <!-- Mobile Drawer + Blur Backdrop -->
+  <div id="mobileMenuBackdrop" class="hidden fixed inset-0 bg-slate-950/50 backdrop-blur-sm z-40 md:hidden"></div>
+  <div id="mobileMenu" class="mobile-menu hidden fixed top-0 right-0 h-full w-72 bg-white/95 backdrop-blur-xl shadow-2xl z-50 md:hidden overflow-y-auto border-l border-emerald-100">
+    <div class="flex flex-col p-6 pt-20 space-y-2">
+      <% if (user) { %>
+        <% if (user.role === 'farmer') { %>
+          <a href="/dashboard" class="px-3 py-2.5 rounded-xl text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 font-medium">Dashboard</a>
+          <a href="/animals/add" class="px-3 py-2.5 rounded-xl text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 font-medium">Add Animal</a>
+          <a href="/list-product" class="px-3 py-2.5 rounded-xl text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 font-medium">List Product</a>
+          <a href="/my-products" class="px-3 py-2.5 rounded-xl text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 font-medium">My Products</a>
+        <% } else { %>
+          <a href="/orders/my-orders" class="px-3 py-2.5 rounded-xl text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 font-medium">My Orders</a>
+        <% } %>
+        <a href="/marketplace" class="px-3 py-2.5 rounded-xl text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 font-medium">Marketplace</a>
+        <div class="pt-3 border-t border-slate-100">
+          <p class="text-xs font-bold text-emerald-700 px-3 mb-2">Signed in as <%= user.name || 'User' %></p>
+          <form action="/logout" method="POST">
+            <button type="submit" class="w-full text-left px-3 py-2.5 rounded-xl text-red-600 hover:bg-red-50 font-semibold">Logout</button>
+          </form>
+        </div>
+      <% } else { %>
+        <a href="/login" class="px-3 py-2.5 rounded-xl text-slate-700 hover:bg-emerald-50 font-medium">Login</a>
+        <a href="/register" class="btn-primary text-center mt-2">Get Started</a>
+      <% } %>
     </div>
-  </nav>
+  </div>
 
   <!-- Main Content -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-in">
+  <main class="flex-1 w-full px-5 sm:px-10 lg:px-14 py-8 animate-fade-in">
     <%- body %>
   </main>
 
   <!-- Footer -->
-  <footer class="bg-slate-950 mt-16">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-4 gap-8">
+  <footer class="bg-slate-950 text-slate-300 mt-16 border-t border-emerald-500/15">
+    <div class="w-full px-5 sm:px-10 lg:px-14 py-12 grid grid-cols-1 md:grid-cols-4 gap-8">
       <div>
-        <p class="text-xl font-extrabold text-white">🐄 JeevBandhu</p>
-        <p class="text-slate-400 text-sm mt-3">Bio-safe livestock health management for Indian farmers. Smart forecasting for healthy livestock. 🌱</p>
+        <div class="flex items-center gap-2 text-lg font-extrabold text-white">
+          <span class="w-8 h-8 rounded-lg bg-brand-gradient flex items-center justify-center">
+            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/></svg>
+          </span>
+          JeevBandhu
+        </div>
+        <p class="text-slate-400 text-sm mt-3 leading-relaxed">Bio-safe livestock health management and verified farm-to-table commerce for India.</p>
       </div>
       <div>
         <p class="label-caps text-emerald-400 mb-3">Platform</p>
-        <ul class="space-y-2 text-sm text-slate-300">
+        <ul class="space-y-2 text-sm">
           <li><a href="/dashboard" class="hover:text-emerald-400 transition">Dashboard</a></li>
           <li><a href="/marketplace" class="hover:text-emerald-400 transition">Marketplace</a></li>
           <li><a href="/community" class="hover:text-emerald-400 transition">Community</a></li>
@@ -125,83 +116,62 @@
       </div>
       <div>
         <p class="label-caps text-emerald-400 mb-3">Resources</p>
-        <ul class="space-y-2 text-sm text-slate-300">
+        <ul class="space-y-2 text-sm">
           <li><a href="/guide/medicine-guide" class="hover:text-emerald-400 transition">Medicine Guide</a></li>
-          <li><a href="/ai-assistant" class="hover:text-emerald-400 transition">AI Assistant</a></li>
+          <li><a href="/ai-assistant" class="hover:text-emerald-400 transition">AI Vet Diagnosis</a></li>
           <li><a href="/compliance" class="hover:text-emerald-400 transition">Biosecurity</a></li>
         </ul>
       </div>
       <div>
-        <p class="label-caps text-emerald-400 mb-3">Trust</p>
-        <p class="text-sm text-slate-300">Every product verified bio-safe with full withdrawal-period compliance.</p>
+        <p class="label-caps text-emerald-400 mb-3">Bio-Safe Trust</p>
+        <p class="text-sm text-slate-400 leading-relaxed">Every marketplace listing is gated by automated medication withdrawal compliance.</p>
       </div>
     </div>
     <div class="border-t border-white/10">
-      <p class="text-center text-slate-500 text-sm py-5">© 2024 JeevBandhu — Ensuring Bio-Safe Livestock Products</p>
+      <p class="text-center text-slate-500 text-xs py-5">© <%= new Date().getFullYear() %> JeevBandhu — Ensuring Bio-Safe Livestock Products</p>
     </div>
   </footer>
 
-  <!-- Scroll to top button -->
-  <button id="scroll-top-btn" class="btn-primary fixed bottom-6 right-6 z-50 w-12 h-12 rounded-full flex items-center justify-center p-0 shadow-glow-emerald" aria-label="Scroll to top">
+  <button id="scroll-top-btn" type="button" class="btn-primary w-11 h-11 rounded-full p-0 shadow-glow-emerald" aria-label="Scroll to top">
     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7" />
     </svg>
   </button>
 
-  <!-- Layout JavaScript -->
   <script>
-    // Mobile menu toggle
     const mobileMenuBtn = document.getElementById('mobileMenuBtn');
     const mobileMenu = document.getElementById('mobileMenu');
+    const mobileMenuBackdrop = document.getElementById('mobileMenuBackdrop');
+
+    function closeMobileNav() {
+      if (!mobileMenu) return;
+      mobileMenu.classList.add('hidden');
+      mobileMenu.classList.remove('active');
+      if (mobileMenuBtn) mobileMenuBtn.classList.remove('active');
+      if (mobileMenuBackdrop) mobileMenuBackdrop.classList.add('hidden');
+    }
 
     if (mobileMenuBtn && mobileMenu) {
       mobileMenuBtn.addEventListener('click', function (e) {
         e.stopPropagation();
-        mobileMenu.classList.toggle('hidden');
-        mobileMenu.classList.toggle('active');
-        mobileMenuBtn.classList.toggle('active');
+        const isHidden = mobileMenu.classList.toggle('hidden');
+        mobileMenu.classList.toggle('active', !isHidden);
+        mobileMenuBtn.classList.toggle('active', !isHidden);
+        if (mobileMenuBackdrop) mobileMenuBackdrop.classList.toggle('hidden', isHidden);
       });
-
-      // Close menu when clicking outside
-      document.addEventListener('click', function (e) {
-        if (mobileMenu && !mobileMenu.contains(e.target) && !mobileMenuBtn.contains(e.target)) {
-          mobileMenu.classList.add('hidden');
-          mobileMenu.classList.remove('active');
-          mobileMenuBtn.classList.remove('active');
-        }
-      });
-
-      // Close menu when clicking a link
-      const mobileLinks = mobileMenu.querySelectorAll('a');
-      mobileLinks.forEach(link => {
-        link.addEventListener('click', function () {
-          mobileMenu.classList.add('hidden');
-          mobileMenu.classList.remove('active');
-          mobileMenuBtn.classList.remove('active');
-        });
-      });
+      if (mobileMenuBackdrop) mobileMenuBackdrop.addEventListener('click', closeMobileNav);
+      mobileMenu.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMobileNav));
     }
 
-    // Scroll progress bar + scroll-to-top visibility
     const scrollProgress = document.getElementById('scroll-progress');
     const scrollTopBtn = document.getElementById('scroll-top-btn');
-
     window.addEventListener('scroll', function () {
       const scrollTop = window.scrollY || document.documentElement.scrollTop;
       const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      if (scrollProgress) {
-        scrollProgress.style.width = (docHeight > 0 ? (scrollTop / docHeight) * 100 : 0) + '%';
-      }
-      if (scrollTopBtn) {
-        scrollTopBtn.classList.toggle('visible', scrollTop > 300);
-      }
+      if (scrollProgress) scrollProgress.style.width = (docHeight > 0 ? (scrollTop / docHeight) * 100 : 0) + '%';
+      if (scrollTopBtn) scrollTopBtn.classList.toggle('visible', scrollTop > 300);
     }, { passive: true });
-
-    if (scrollTopBtn) {
-      scrollTopBtn.addEventListener('click', function () {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
-    }
+    if (scrollTopBtn) scrollTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
   </script>
 </body>
 

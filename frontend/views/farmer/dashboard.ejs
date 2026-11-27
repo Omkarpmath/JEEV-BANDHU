@@ -1,635 +1,505 @@
-<!DOCTYPE html>
-<html lang="en">
+<%- include('../partials/head', { pageTitle: 'Farmer Dashboard - JeevBandhu', includeChartJs: true }) %>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - JeevBandhu</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/output.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-</head>
+<body class="bg-soft-sage min-h-screen font-sans">
+  <%- include('../partials/farmer-sidebar', { activePage: 'dashboard' }) %>
+  <%- include('../partials/toast') %>
 
-<body class="bg-surface-light min-h-screen font-sans">
+  <div class="lg:ml-64 min-h-screen flex flex-col">
+    <main class="flex-1 w-full px-5 sm:px-8 lg:px-10 py-6 lg:py-8">
 
-    <!-- Mobile top bar -->
-    <header class="lg:hidden sticky top-0 z-40 nav-glass">
-        <div class="flex items-center justify-between h-16 px-4">
-            <a href="/dashboard" class="flex items-center gap-2 text-lg font-extrabold gradient-text">
-                <span class="text-2xl">🐄</span> JeevBandhu
-            </a>
-            <button id="sidebarToggle" class="flex flex-col justify-center items-center w-10 h-10 hamburger" aria-label="Menu">
-                <span class="block w-6 h-0.5 bg-gray-700 mb-1"></span>
-                <span class="block w-6 h-0.5 bg-gray-700 mb-1"></span>
-                <span class="block w-6 h-0.5 bg-gray-700"></span>
-            </button>
+      <!-- Top Workspace Header -->
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-7 animate-fade-in">
+        <div>
+          <p class="label-caps text-emerald-700 mb-1">Herd Command Center</p>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            <span id="greetingTime">Welcome</span>, <%= user.name %>
+          </h1>
+          <p id="currentDate" class="text-sm text-slate-500 mt-1">Monitor herd bio-safety, health scores, and compliance</p>
         </div>
-    </header>
 
-    <!-- Sidebar backdrop (mobile) -->
-    <div id="sidebarBackdrop" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-40 lg:hidden"></div>
-
-    <!-- Sidebar -->
-    <aside id="sidebar"
-        class="fixed top-0 left-0 h-full w-64 bg-slate-950 z-50 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out">
-        <a href="/dashboard" class="flex items-center gap-2.5 px-6 h-16 shrink-0 border-b border-white/10">
-            <span class="text-2xl">🐄</span>
-            <span class="text-lg font-extrabold text-white tracking-tight">JeevBandhu</span>
-        </a>
-
-        <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1">
-            <a href="/dashboard" class="side-link active">
-                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V10"/></svg>
-                Dashboard
-            </a>
-            <a href="/animals/add" class="side-link">
-                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                Add Animal
-            </a>
-            <a href="/ai-assistant" class="side-link">
-                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.5 12.75l6 6 9-13.5"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M14.25 3.104v5.714a2.25 2.25 0 00.659 1.591L19 14.5"/></svg>
-                AI Diagnosis
-            </a>
-            <a href="/guide/medicine-guide" class="side-link">
-                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-                Medicine Guide
-            </a>
-            <a href="/compliance" class="side-link">
-                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                Biosecurity
-            </a>
-
-            <p class="label-caps text-emerald-500/70 px-3 pt-5 pb-1">Commerce</p>
-            <a href="/marketplace" class="side-link">
-                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-                Marketplace
-            </a>
-            <a href="/list-product" class="side-link">
-                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v6m3-3H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                List Product
-            </a>
-            <a href="/my-products" class="side-link">
-                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
-                My Products
-            </a>
-            <a href="/orders/sales" class="side-link">
-                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                Sales
-            </a>
-
-            <p class="label-caps text-emerald-500/70 px-3 pt-5 pb-1">Network</p>
-            <a href="/community" class="side-link">
-                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-1.13a4 4 0 10-4-4 4 4 0 004 4zm6-4a3 3 0 11-3-3m-12 3a3 3 0 103-3"/></svg>
-                Community
-            </a>
-        </nav>
-
-        <div class="shrink-0 border-t border-white/10 p-4">
-            <div class="flex items-center gap-3 mb-3">
-                <div class="w-10 h-10 rounded-full bg-brand-gradient flex items-center justify-center text-white font-bold shrink-0">
-                    <%= user.name.charAt(0).toUpperCase() %>
-                </div>
-                <div class="min-w-0">
-                    <p class="text-sm font-semibold text-white truncate"><%= user.name %></p>
-                    <p class="text-xs text-emerald-400">Farmer</p>
-                </div>
-            </div>
-            <form action="/logout" method="POST">
-                <button type="submit"
-                    class="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-red-400 border border-red-400/30 hover:bg-red-500/10 transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-                    Logout
-                </button>
-            </form>
+        <div class="flex flex-wrap items-center gap-3">
+          <a href="/animals/add" class="btn-primary">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+            Add Animal
+          </a>
+          <a href="/list-product" class="btn-ghost">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4"/></svg>
+            List Product
+          </a>
         </div>
-    </aside>
+      </div>
 
-    <!-- Main area -->
-    <div class="lg:ml-64">
-        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <!-- Bento-Grid KPI Metrics -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5 mb-7">
+        <div class="stat-card border-t-4 border-t-emerald-400">
+          <span class="stat-watermark">
+            <svg class="w-20 h-20" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6z"/></svg>
+          </span>
+          <p class="label-caps text-slate-400">Total Herd</p>
+          <p class="stat-number countup mt-2"><%= stats.total %></p>
+          <p class="text-xs text-emerald-300/80 mt-2">Registered digital passports</p>
+        </div>
 
-            <!-- Top bar: greeting + date + bell -->
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8 animate-fade-in">
-                <div>
-                    <h1 class="text-2xl md:text-3xl font-extrabold text-gray-900">
-                        <span id="greetingTime">Good day</span>, <%= user.name %> 🌱
-                    </h1>
-                    <p id="currentDate" class="text-gray-500 mt-1 text-sm md:text-base">Manage your livestock and monitor health status</p>
-                </div>
-                <button type="button" aria-label="Notifications"
-                    class="self-start sm:self-auto relative w-11 h-11 rounded-xl bg-white border border-emerald-100 shadow-sm flex items-center justify-center text-gray-500 hover:text-emerald-600 hover:shadow-md transition">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-                    <span class="absolute top-2 right-2.5 w-2 h-2 rounded-full bg-health-danger animate-pulse"></span>
-                </button>
+        <div class="stat-card border-t-4 border-t-emerald-500">
+          <span class="stat-watermark">
+            <svg class="w-20 h-20" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </span>
+          <p class="label-caps text-slate-400">Bio-Safe Healthy</p>
+          <p class="stat-number countup mt-2"><%= stats.healthy %></p>
+          <p class="text-xs text-emerald-300/80 mt-2">Cleared for marketplace</p>
+        </div>
+
+        <div class="stat-card border-t-4 border-t-red-500">
+          <span class="stat-watermark">
+            <svg class="w-20 h-20" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>
+          </span>
+          <div class="flex items-center justify-between">
+            <p class="label-caps text-slate-400">Withdrawal Lock</p>
+            <% if (stats.locked > 0) { %>
+              <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-beacon-red"></span>
+            <% } %>
+          </div>
+          <p class="text-3xl sm:text-4xl font-extrabold text-red-400 countup mt-2"><%= stats.locked %></p>
+          <p class="text-xs text-red-300/80 mt-2"><%= stats.quarantine || 0 %> in quarantine</p>
+        </div>
+
+        <div class="stat-card border-t-4 border-t-amber-400">
+          <span class="stat-watermark">
+            <svg class="w-20 h-20" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
+          </span>
+          <p class="label-caps text-slate-400">Avg Health Score</p>
+          <p class="text-3xl sm:text-4xl font-extrabold text-amber-300 countup mt-2"><%= stats.avgHealthScore %></p>
+          <p class="text-xs text-emerald-300/80 mt-2">Biosecurity 7d avg: <strong class="text-white"><%= stats.biosecurityScore %>%</strong></p>
+        </div>
+      </div>
+
+      <!-- Analytics Bento Row (Chart.js + Biosecurity Breakdown) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+        <!-- Herd Health Scores Chart -->
+        <div class="lg:col-span-7 glass-card p-6">
+          <div class="flex items-center justify-between gap-4 mb-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Herd Health Analytics</h2>
+              <p class="text-xs text-slate-500">Individual animal wellness scores (0–100)</p>
+            </div>
+            <a href="/compliance" class="text-xs font-bold text-emerald-700 hover:text-emerald-800 bg-emerald-50 px-3 py-1.5 rounded-full border border-emerald-200 transition">
+              Biosecurity: <%= stats.biosecurityScore %>% →
+            </a>
+          </div>
+          <% if (animals.length === 0) { %>
+            <div class="h-52 flex flex-col items-center justify-center text-center bg-emerald-50/40 rounded-xl border border-dashed border-emerald-200 p-6">
+              <p class="text-sm font-semibold text-slate-600">Add animals to unlock herd health trend analytics</p>
+            </div>
+          <% } else { %>
+            <div class="h-56 relative">
+              <canvas id="herdHealthChart"></canvas>
+            </div>
+          <% } %>
+        </div>
+
+        <!-- Status Breakdown Doughnut + Quick Health Info -->
+        <div class="lg:col-span-5 glass-card p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h2 class="text-lg font-bold text-slate-900">Bio-Safety Breakdown</h2>
+                <p class="text-xs text-slate-500">Live status distribution</p>
+              </div>
+              <button type="button" onclick="toggleHealthInfo()" class="text-xs font-semibold text-emerald-700 hover:underline">
+                <span id="healthInfoText">Score rules</span>
+              </button>
             </div>
 
-            <!-- Stats Overview -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
-                <div class="stat-card border-t-4 border-emerald-500 animate-slide-up">
-                    <span class="stat-watermark">
-                        <svg class="w-16 h-16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
-                    </span>
-                    <p class="label-caps text-slate-400">Total Animals</p>
-                    <p class="stat-number countup mt-2"><%= stats.total %></p>
+            <div class="grid grid-cols-2 gap-4 items-center">
+              <div class="h-40 relative">
+                <canvas id="herdStatusChart"></canvas>
+              </div>
+              <div class="space-y-2.5 text-xs">
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50 border border-emerald-100">
+                  <span class="flex items-center gap-2 font-semibold text-emerald-900"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Healthy</span>
+                  <span class="font-extrabold text-emerald-700"><%= stats.healthy %></span>
                 </div>
-
-                <div class="stat-card border-t-4 border-green-500 animate-slide-up" style="animation-delay: 80ms">
-                    <span class="stat-watermark">
-                        <svg class="w-16 h-16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    </span>
-                    <p class="label-caps text-slate-400">Healthy</p>
-                    <p class="stat-number countup mt-2"><%= stats.healthy %></p>
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-red-50 border border-red-100">
+                  <span class="flex items-center gap-2 font-semibold text-red-900"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>Locked</span>
+                  <span class="font-extrabold text-red-700"><%= stats.locked %></span>
                 </div>
-
-                <div class="stat-card border-t-4 border-red-500 animate-slide-up" style="animation-delay: 160ms">
-                    <span class="stat-watermark">
-                        <svg class="w-16 h-16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                    </span>
-                    <p class="label-caps text-slate-400">Withdrawal Lock</p>
-                    <p class="stat-number countup mt-2"><%= stats.locked %></p>
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-amber-50 border border-amber-100">
+                  <span class="flex items-center gap-2 font-semibold text-amber-900"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Quarantine</span>
+                  <span class="font-extrabold text-amber-700"><%= stats.quarantine || 0 %></span>
                 </div>
-
-                <div class="stat-card border-t-4 border-gold-500 animate-slide-up" style="animation-delay: 240ms">
-                    <span class="stat-watermark">
-                        <svg class="w-16 h-16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
-                    </span>
-                    <p class="label-caps text-slate-400">Avg Health Score</p>
-                    <p class="stat-number countup mt-2"><%= stats.avgHealthScore %></p>
-                </div>
+              </div>
             </div>
+          </div>
 
-            <!-- Health Score Breakdown -->
-            <div class="card-premium mb-8">
-                <div class="flex items-start justify-between gap-4 mb-6">
-                    <div>
-                        <h2 class="text-xl font-bold text-gray-900 flex items-center gap-2">
-                            <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-                            Health Score Breakdown
-                        </h2>
-                        <p class="text-sm text-gray-500 mt-2">Understanding your herd's health score calculation</p>
-                    </div>
-                    <div class="text-right shrink-0">
-                        <div class="text-4xl font-extrabold gradient-text">
-                            <%= stats.avgHealthScore %>
-                        </div>
-                        <p class="text-xs text-gray-500">Average Score</p>
-                    </div>
+          <div id="healthInfoPanel" class="hidden mt-4 pt-4 border-t border-emerald-100 text-xs text-slate-600 space-y-1.5 animate-fade-in">
+            <p><strong class="text-slate-800">Medical History:</strong> Fewer withdrawal treatments preserve a 90+ score.</p>
+            <p><strong class="text-slate-800">Biosecurity:</strong> Daily checklist adherence boosts herd immunity.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Herd Directory Section -->
+      <% if (animals.length === 0) { %>
+        <div class="glass-card text-center py-16 px-6 animate-fade-in">
+          <div class="w-20 h-20 mx-auto mb-5 rounded-3xl bg-brand-gradient flex items-center justify-center text-white shadow-glow-emerald animate-float">
+            <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+          </div>
+          <h2 class="text-2xl font-extrabold text-slate-900 mb-2">Register your first animal</h2>
+          <p class="text-slate-500 text-sm mb-7 max-w-md mx-auto">Create a digital health passport to track treatments, automate withdrawal locks, and sell bio-safe produce.</p>
+          <a href="/animals/add" class="btn-primary">Add First Animal</a>
+        </div>
+      <% } else { %>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+          <div>
+            <h2 class="section-title text-2xl">My Herd</h2>
+          </div>
+
+          <!-- Search + Status Filter Chips -->
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="relative">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+              <input id="herdSearch" type="text" placeholder="Filter tag or breed..." class="input-modern py-2 pl-9 pr-3 text-xs w-44 sm:w-52">
+            </div>
+            <button type="button" class="herd-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-600 text-white transition" data-status="ALL">All</button>
+            <button type="button" class="herd-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:border-emerald-300 transition" data-status="HEALTHY">BioSafe</button>
+            <button type="button" class="herd-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:border-red-300 transition" data-status="WITHDRAWAL_LOCK">Locked</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5" id="herdGrid">
+          <% animals.forEach(animal => { %>
+            <div class="animal-card card-premium flex flex-col justify-between
+              <%= animal.status === 'HEALTHY' ? 'status-healthy' : '' %>
+              <%= animal.status === 'WITHDRAWAL_LOCK' ? 'status-locked' : '' %>
+              <%= animal.status === 'QUARANTINE' ? 'status-quarantine' : '' %>"
+              data-status="<%= animal.status %>"
+              data-search="<%= (animal.tagId + ' ' + animal.species + ' ' + (animal.breed || '')).toLowerCase() %>">
+
+              <div>
+                <!-- Header -->
+                <div class="flex justify-between items-start gap-3 mb-4">
+                  <div class="min-w-0">
+                    <h3 class="text-lg font-extrabold text-slate-900 truncate"><%= animal.tagId %></h3>
+                    <p class="text-xs font-medium text-slate-500 mt-0.5">
+                      <%= animal.species %><%= animal.breed ? ' • ' + animal.breed : '' %>
+                    </p>
+                  </div>
+
+                  <span class="shrink-0
+                    <%= animal.status === 'HEALTHY' ? 'badge-biosafe' : '' %>
+                    <%= animal.status === 'WITHDRAWAL_LOCK' ? 'badge-locked' : '' %>
+                    <%= animal.status === 'QUARANTINE' ? 'badge-quarantine' : '' %>">
+                    <%= animal.status === 'HEALTHY' ? '✓ BioSafe' : animal.status === 'WITHDRAWAL_LOCK' ? '● Locked' : 'Quarantine' %>
+                  </span>
                 </div>
 
-                <!-- Toggle Button -->
+                <!-- Health Score -->
                 <div class="mb-4">
-                    <button onclick="toggleHealthInfo()" class="btn-ghost inline-flex items-center gap-2 text-sm">
-                        <span id="healthInfoIcon">ℹ️</span>
-                        <span id="healthInfoText">How is health calculated?</span>
-                    </button>
+                  <div class="flex justify-between text-xs text-slate-500 mb-1.5">
+                    <span>Health Index</span>
+                    <span class="font-bold text-slate-800"><%= animal.healthScore %>/100</span>
+                  </div>
+                  <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                    <div class="h-full rounded-full transition-all duration-700
+                      <%= animal.healthScore >= 70 ? 'bg-emerald-500' : animal.healthScore >= 40 ? 'bg-amber-500' : 'bg-red-500' %>"
+                      style="width: <%= animal.healthScore %>%"></div>
+                  </div>
                 </div>
 
-                <!-- Collapsible Details Panel -->
-                <div id="healthInfoPanel" class="hidden">
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
-                        <!-- Medical History Factor -->
-                        <div class="bg-white p-5 rounded-2xl border border-emerald-100 shadow-sm hover:shadow-md transition">
-                            <div class="flex items-center gap-2 mb-3">
-                                <span class="w-9 h-9 rounded-xl bg-emerald-50 flex items-center justify-center text-lg">💊</span>
-                                <h3 class="font-semibold text-gray-900">Medical History</h3>
-                            </div>
-                            <p class="text-sm text-gray-500 mb-3">Recent treatments and interventions</p>
-                            <div class="flex items-center gap-2">
-                                <div class="flex-1 bg-gray-100 rounded-full h-2">
-                                    <div class="bg-brand-gradient h-2 rounded-full" style="width: 85%"></div>
-                                </div>
-                                <span class="text-xs font-semibold text-emerald-700">85%</span>
-                            </div>
-                            <p class="text-xs text-gray-400 mt-3">Fewer recent treatments = better score</p>
-                        </div>
+                <!-- Status Banner -->
+                <% if (animal.status === 'WITHDRAWAL_LOCK' && animal.withdrawalEndsAt) { %>
+                  <% const now = new Date(); const diff = new Date(animal.withdrawalEndsAt) - now; const daysRemaining = Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24))); %>
+                  <div class="bg-red-50 border border-red-200 text-red-700 px-3.5 py-2.5 rounded-xl mb-4 text-xs flex items-center gap-2">
+                    <svg class="w-4 h-4 shrink-0 text-red-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>
+                    <span><strong>LOCKED:</strong> <%= daysRemaining %> day(s) left before safe</span>
+                  </div>
+                <% } else if (animal.status === 'HEALTHY') { %>
+                  <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 px-3.5 py-2.5 rounded-xl mb-4 text-xs flex items-center gap-2">
+                    <svg class="w-4 h-4 shrink-0 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span><strong>Cleared:</strong> Ready for bio-safe production</span>
+                  </div>
+                <% } %>
+              </div>
 
-                        <!-- Withdrawal Compliance Factor -->
-                        <div class="bg-white p-5 rounded-2xl border border-emerald-100 shadow-sm hover:shadow-md transition">
-                            <div class="flex items-center gap-2 mb-3">
-                                <span class="w-9 h-9 rounded-xl bg-amber-50 flex items-center justify-center text-lg">⏰</span>
-                                <h3 class="font-semibold text-gray-900">Withdrawal Status</h3>
-                            </div>
-                            <p class="text-sm text-gray-500 mb-3">Medicine withdrawal period tracking</p>
-                            <div class="flex items-center gap-2">
-                                <div class="flex-1 bg-gray-100 rounded-full h-2">
-                                    <div class="bg-gold-500 h-2 rounded-full" style="width: 70%"></div>
-                                </div>
-                                <span class="text-xs font-semibold text-amber-700">70%</span>
-                            </div>
-                            <p class="text-xs text-gray-400 mt-3">No locked animals = optimal score</p>
-                        </div>
-
-                        <!-- Biosecurity Compliance Factor -->
-                        <div class="bg-white p-5 rounded-2xl border border-emerald-100 shadow-sm hover:shadow-md transition">
-                            <div class="flex items-center gap-2 mb-3">
-                                <span class="w-9 h-9 rounded-xl bg-emerald-50 flex items-center justify-center text-lg">🛡️</span>
-                                <h3 class="font-semibold text-gray-900">Biosecurity</h3>
-                            </div>
-                            <p class="text-sm text-gray-500 mb-3">Safety and compliance measures</p>
-                            <div class="flex items-center gap-2">
-                                <div class="flex-1 bg-gray-100 rounded-full h-2">
-                                    <div class="bg-brand-gradient h-2 rounded-full" style="width: <%= stats.biosecurityScore %>%">
-                                    </div>
-                                </div>
-                                <span class="text-xs font-semibold text-emerald-700">
-                                    <%= stats.biosecurityScore %>%
-                                </span>
-                            </div>
-                            <p class="text-xs text-gray-400 mt-3">
-                                <a href="/compliance" class="text-emerald-600 font-medium hover:underline">View compliance tracker</a>
-                            </p>
-                        </div>
-                    </div>
-
-                    <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-200">
-                        <p class="text-sm text-gray-700">
-                            <span class="font-semibold">💡 Tip:</span> Maintain high biosecurity compliance and keep animals
-                            healthy to improve your overall health score.
-                        </p>
-                    </div>
+              <!-- Actions -->
+              <div class="pt-2 border-t border-slate-100 space-y-2">
+                <div class="grid grid-cols-2 gap-2">
+                  <a href="/animals/<%= animal._id %>" class="btn-ghost py-2 px-3 text-xs">Passport</a>
+                  <a href="/animals/<%= animal._id %>/add-medicine" class="btn-secondary py-2 px-3 text-xs">+ Medicine</a>
                 </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" onclick="openWeightModal('<%= animal._id %>', '<%= animal.tagId %>')" class="btn-primary py-2 px-3 text-xs">Log Weight</button>
+                  <button type="button" onclick="openFeedModal('<%= animal._id %>', '<%= animal.tagId %>')" class="btn-gold py-2 px-3 text-xs">Log Feed</button>
+                </div>
+              </div>
             </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </main>
 
-            <script>
-                function toggleHealthInfo() {
-                    const panel = document.getElementById('healthInfoPanel');
-                    const icon = document.getElementById('healthInfoIcon');
-                    const text = document.getElementById('healthInfoText');
+    <%- include('../partials/footer') %>
+  </div>
 
-                    if (panel.classList.contains('hidden')) {
-                        panel.classList.remove('hidden');
-                        icon.textContent = '▼';
-                        text.textContent = 'Hide calculation details';
-                    } else {
-                        panel.classList.add('hidden');
-                        icon.textContent = 'ℹ️';
-                        text.textContent = 'How is health calculated?';
-                    }
-                }
-            </script>
-
-
-            <% if (animals.length===0) { %>
-                <div class="card-premium text-center py-16 animate-fade-in">
-                    <div class="w-28 h-28 mx-auto mb-6 rounded-full bg-brand-gradient flex items-center justify-center shadow-glow-emerald animate-float">
-                        <span class="text-6xl">🐄</span>
-                    </div>
-                    <h2 class="text-2xl font-extrabold text-gray-900 mb-2">No animals yet</h2>
-                    <p class="text-gray-500 mb-8 max-w-md mx-auto">Start by adding your first animal to the system and begin tracking its health journey.</p>
-                    <a href="/animals/add" class="btn-primary">Add First Animal</a>
-                </div>
-                <% } else { %>
-                    <div class="flex items-center justify-between mb-5">
-                        <h2 class="section-title text-xl font-bold text-gray-900">My Herd</h2>
-                    </div>
-                    <!-- Herd Grid -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        <% animals.forEach(animal=> { %>
-                            <div class="card-premium border-l-4
-                <%= animal.status === 'HEALTHY' ? 'status-healthy' : '' %>
-                <%= animal.status === 'WITHDRAWAL_LOCK' ? 'status-locked' : '' %>
-                <%= animal.status === 'QUARANTINE' ? 'status-quarantine' : '' %>">
-
-                                <!-- Animal Header -->
-                                <div class="flex justify-between items-start mb-4">
-                                    <div>
-                                        <h3 class="text-xl font-extrabold text-gray-900">
-                                            <%= animal.tagId %>
-                                        </h3>
-                                        <p class="text-sm text-gray-500">
-                                            <%= animal.species %>
-                                                <% if (animal.breed) { %> - <%= animal.breed %>
-                                                        <% } %>
-                                        </p>
-                                    </div>
-
-                                    <!-- Status Badge with Icon -->
-                                    <div class="flex items-center gap-2">
-                                        <% if (animal.status==='HEALTHY' ) { %>
-                                            <span class="text-xl">✅</span>
-                                            <% } else if (animal.status==='WITHDRAWAL_LOCK' ) { %>
-                                                <span class="text-xl">🔒</span>
-                                                <% } else if (animal.status==='QUARANTINE' ) { %>
-                                                    <span class="text-xl">⚠️</span>
-                                                    <% } %>
-                                                        <span class="
-                                            <%= animal.status === 'HEALTHY' ? 'badge-biosafe' : '' %>
-                                            <%= animal.status === 'WITHDRAWAL_LOCK' ? 'badge-locked' : '' %>
-                                            <%= animal.status === 'QUARANTINE' ? 'badge-warning' : '' %>">
-                                                            <%= animal.status %>
-                                                        </span>
-                                    </div>
-                                </div>
-
-                                <!-- Health Score -->
-                                <div class="mb-4">
-                                    <div class="flex justify-between text-sm text-gray-500 mb-1">
-                                        <span>Health Score</span>
-                                        <span class="font-semibold text-gray-800">
-                                            <%= animal.healthScore %>/100
-                                        </span>
-                                    </div>
-                                    <div class="w-full bg-gray-100 rounded-full h-2.5">
-                                        <div class="h-2.5 rounded-full transition-all duration-700
-                      <%= animal.healthScore >= 70 ? 'bg-health-good' : '' %>
-                      <%= animal.healthScore >= 40 && animal.healthScore < 70 ? 'bg-health-warning' : '' %>
-                      <%= animal.healthScore < 40 ? 'bg-health-danger' : '' %>" style="width: <%= animal.healthScore %>%">
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Withdrawal Warning -->
-                                <% if (animal.status==='WITHDRAWAL_LOCK' && animal.withdrawalEndsAt) { %>
-                                    <% const now=new Date(); const diff=new Date(animal.withdrawalEndsAt) - now; const
-                                        daysRemaining=Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24))); %>
-                                        <div
-                                            class="bg-red-50 border border-red-200 text-red-700 px-4 py-2.5 rounded-xl mb-4 text-sm flex items-center gap-2">
-                                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                                            <span><strong>LOCKED:</strong>
-                                            <%= daysRemaining %> day(s) remaining</span>
-                                        </div>
-                                        <% } else if (animal.status==='HEALTHY' ) { %>
-                                            <div
-                                                class="bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-2.5 rounded-xl mb-4 text-sm flex items-center gap-2">
-                                                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                                <span><strong>Ready</strong> for production</span>
-                                            </div>
-                                            <% } %>
-
-                                                <!-- Actions -->
-                                                <div class="grid grid-cols-2 gap-2 mb-2">
-                                                    <a href="/animals/<%= animal._id %>"
-                                                        class="btn-ghost text-center px-3 py-2 text-sm">
-                                                        View Details
-                                                    </a>
-                                                    <a href="/animals/<%= animal._id %>/add-medicine"
-                                                        class="btn-secondary text-center px-3 py-2 text-sm">
-                                                        Add Medicine
-                                                    </a>
-                                                </div>
-                                                <div class="grid grid-cols-2 gap-2">
-                                                    <button
-                                                        onclick="openWeightModal('<%= animal._id %>', '<%= animal.name %>')"
-                                                        class="btn-primary px-3 py-2 text-sm">
-                                                        📊 Log Weight
-                                                    </button>
-                                                    <button
-                                                        onclick="openFeedModal('<%= animal._id %>', '<%= animal.name %>')"
-                                                        class="btn-gold px-3 py-2 text-sm">
-                                                        🌾 Log Feed
-                                                    </button>
-                                                </div>
-                            </div>
-                            <% }) %>
-                    </div>
-                    <% } %>
-        </main>
+  <!-- Weight Logging Modal -->
+  <div id="weightModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl p-6 sm:p-7 max-w-md w-full animate-slide-up border border-emerald-100">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <span class="label-caps text-emerald-700">Growth Metric</span>
+          <h2 class="text-xl font-extrabold text-slate-900">Log Weight · <span id="weightTagLabel" class="text-emerald-700"></span></h2>
+        </div>
+        <button type="button" onclick="closeWeightModal()" class="text-slate-400 hover:text-slate-700 p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="weightForm" class="space-y-4">
+        <input type="hidden" id="weightAnimalId">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Weight (kg) *</label>
+          <input type="number" id="weightValue" step="0.1" min="1" required class="input-modern" placeholder="e.g., 385.5">
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Recorded Date *</label>
+          <input type="date" id="weightDate" required class="input-modern">
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Notes (Optional)</label>
+          <textarea id="weightNotes" rows="2" class="input-modern" placeholder="Morning weigh-in..."></textarea>
+        </div>
+        <div class="flex gap-3 pt-2">
+          <button type="button" onclick="closeWeightModal()" class="flex-1 btn-ghost">Cancel</button>
+          <button type="submit" class="flex-1 btn-primary">Save Weight</button>
+        </div>
+      </form>
     </div>
+  </div>
 
-    <!-- Weight Logging Modal -->
-    <div id="weightModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full animate-slide-up">
-            <h2 class="text-2xl font-extrabold text-gray-900 mb-6 flex items-center gap-2">
-                <span class="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-xl">📊</span>
-                Log Animal Weight
-            </h2>
-            <form id="weightForm">
-                <input type="hidden" id="weightAnimalId">
-                <input type="hidden" id="weightAnimalName">
-
-                <div class="mb-4">
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Weight (kg)</label>
-                    <input type="number" id="weightValue" step="0.1" required class="input-field w-full">
-                </div>
-
-                <div class="mb-4">
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Date</label>
-                    <input type="date" id="weightDate" required class="input-field w-full">
-                </div>
-
-                <div class="mb-6">
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Notes (Optional)</label>
-                    <textarea id="weightNotes" rows="2" class="input-field w-full"></textarea>
-                </div>
-
-                <div class="flex justify-end gap-3">
-                    <button type="button" onclick="closeWeightModal()" class="btn-secondary px-6 py-2.5">
-                        Cancel
-                    </button>
-                    <button type="submit" class="btn-primary px-6 py-2.5">
-                        Save Weight
-                    </button>
-                </div>
-            </form>
+  <!-- Feed Logging Modal -->
+  <div id="feedModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl p-6 sm:p-7 max-w-md w-full animate-slide-up border border-amber-100">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <span class="label-caps text-amber-600">Nutrition Log</span>
+          <h2 class="text-xl font-extrabold text-slate-900">Log Feed · <span id="feedTagLabel" class="text-amber-600"></span></h2>
         </div>
-    </div>
-
-    <!-- Feed Logging Modal -->
-    <div id="feedModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full animate-slide-up">
-            <h2 class="text-2xl font-extrabold text-gray-900 mb-6 flex items-center gap-2">
-                <span class="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center text-xl">🌾</span>
-                Log Feed Consumption
-            </h2>
-            <form id="feedForm">
-                <input type="hidden" id="feedAnimalId">
-                <input type="hidden" id="feedAnimalName">
-
-                <div class="mb-4">
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Feed Amount (kg)</label>
-                    <input type="number" id="feedAmount" step="0.1" required class="input-field w-full">
-                </div>
-
-                <div class="mb-4">
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Feed Type</label>
-                    <select id="feedType" class="input-field w-full">
-                        <option value="Standard Feed">Standard Feed</option>
-                        <option value="Protein Mix">Protein Mix</option>
-                        <option value="Grains">Grains</option>
-                        <option value="Hay">Hay</option>
-                        <option value="Silage">Silage</option>
-                        <option value="Custom Mix">Custom Mix</option>
-                    </select>
-                </div>
-
-                <div class="mb-4">
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Date</label>
-                    <input type="date" id="feedDate" required class="input-field w-full">
-                </div>
-
-                <div class="mb-6">
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Notes (Optional)</label>
-                    <textarea id="feedNotes" rows="2" class="input-field w-full"></textarea>
-                </div>
-
-                <div class="flex justify-end gap-3">
-                    <button type="button" onclick="closeFeedModal()" class="btn-secondary px-6 py-2.5">
-                        Cancel
-                    </button>
-                    <button type="submit" class="btn-gold px-6 py-2.5">
-                        Save Feed Record
-                    </button>
-                </div>
-            </form>
+        <button type="button" onclick="closeFeedModal()" class="text-slate-400 hover:text-slate-700 p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="feedForm" class="space-y-4">
+        <input type="hidden" id="feedAnimalId">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Amount (kg) *</label>
+            <input type="number" id="feedAmount" step="0.1" min="0.1" required class="input-modern" placeholder="e.g., 12.5">
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Feed Type</label>
+            <select id="feedType" class="input-modern">
+              <option value="Standard Feed">Standard Feed</option>
+              <option value="Protein Mix">Protein Mix</option>
+              <option value="Grains">Grains</option>
+              <option value="Hay">Hay</option>
+              <option value="Silage">Silage</option>
+              <option value="Custom Mix">Custom Mix</option>
+            </select>
+          </div>
         </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Feed Date *</label>
+          <input type="date" id="feedDate" required class="input-modern">
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Notes (Optional)</label>
+          <textarea id="feedNotes" rows="2" class="input-modern" placeholder="Fodder mix observations..."></textarea>
+        </div>
+        <div class="flex gap-3 pt-2">
+          <button type="button" onclick="closeFeedModal()" class="flex-1 btn-ghost">Cancel</button>
+          <button type="submit" class="flex-1 btn-gold">Save Feed</button>
+        </div>
+      </form>
     </div>
+  </div>
 
-    <script>
-        // ── Sidebar drawer (mobile) ──────────────────────────────────
-        const sidebar = document.getElementById('sidebar');
-        const sidebarToggle = document.getElementById('sidebarToggle');
-        const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+  <script>
+    // Greeting & Date
+    (function () {
+      const hour = new Date().getHours();
+      const g = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+      const el = document.getElementById('greetingTime');
+      if (el) el.textContent = g;
+      const d = document.getElementById('currentDate');
+      if (d) d.textContent = new Date().toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    })();
 
-        function openSidebar() {
-            sidebar.classList.remove('-translate-x-full');
-            sidebarBackdrop.classList.remove('hidden');
-        }
-        function closeSidebar() {
-            sidebar.classList.add('-translate-x-full');
-            sidebarBackdrop.classList.add('hidden');
-        }
-        if (sidebarToggle) {
-            sidebarToggle.addEventListener('click', () => {
-                if (sidebar.classList.contains('-translate-x-full')) { openSidebar(); } else { closeSidebar(); }
-            });
-        }
-        if (sidebarBackdrop) {
-            sidebarBackdrop.addEventListener('click', closeSidebar);
-        }
+    function toggleHealthInfo() {
+      const panel = document.getElementById('healthInfoPanel');
+      const text = document.getElementById('healthInfoText');
+      if (!panel) return;
+      const hidden = panel.classList.toggle('hidden');
+      if (text) text.textContent = hidden ? 'Score rules' : 'Hide rules';
+    }
 
-        // ── Time-aware greeting + current date ───────────────────────
-        (function () {
-            const hour = new Date().getHours();
-            const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
-            const greetingEl = document.getElementById('greetingTime');
-            if (greetingEl) greetingEl.textContent = greeting;
-
-            const dateEl = document.getElementById('currentDate');
-            if (dateEl) {
-                dateEl.textContent = new Date().toLocaleDateString('en-IN', {
-                    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
-                });
-            }
-        })();
-
-        // ── Stat count-up animation ───────────────────────────────────
-        document.querySelectorAll('.countup').forEach((el) => {
-            const raw = el.textContent.trim();
-            const target = parseFloat(raw);
-            if (isNaN(target)) return; // leave non-numeric values untouched
-            const isFloat = raw.includes('.');
-            const duration = 900;
-            const start = performance.now();
-            function tick(now) {
-                const progress = Math.min((now - start) / duration, 1);
-                const eased = 1 - Math.pow(1 - progress, 3);
-                const value = target * eased;
-                el.textContent = isFloat ? value.toFixed(1) : Math.round(value);
-                if (progress < 1) { requestAnimationFrame(tick); } else { el.textContent = raw; }
-            }
-            requestAnimationFrame(tick);
+    // Chart.js Initialization
+    (function () {
+      if (typeof Chart === 'undefined') return;
+      const statusCtx = document.getElementById('herdStatusChart');
+      if (statusCtx) {
+        new Chart(statusCtx, {
+          type: 'doughnut',
+          data: {
+            labels: ['Healthy', 'Withdrawal Lock', 'Quarantine'],
+            datasets: [{
+              data: [<%= stats.healthy %>, <%= stats.locked %>, <%= stats.quarantine || 0 %>],
+              backgroundColor: ['#10b981', '#ef4444', '#f59e0b'],
+              borderWidth: 0,
+              hoverOffset: 4
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '72%',
+            plugins: { legend: { display: false } }
+          }
         });
+      }
 
-        // ── Modal logic (preserved) ───────────────────────────────────
-        // Set today's date as default
-        document.getElementById('weightDate').valueAsDate = new Date();
-        document.getElementById('feedDate').valueAsDate = new Date();
+      const healthCtx = document.getElementById('herdHealthChart');
+      const animalData = <%- JSON.stringify((animals || []).slice(0, 8).map(a => ({ tag: a.tagId, score: a.healthScore }))) %>;
+      if (healthCtx && animalData.length > 0) {
+        const ctx2d = healthCtx.getContext('2d');
+        const grad = ctx2d.createLinearGradient(0, 0, 0, 220);
+        grad.addColorStop(0, '#10b981');
+        grad.addColorStop(1, '#065f46');
 
-        // Weight Modal Functions
-        function openWeightModal(animalId, animalName) {
-            document.getElementById('weightAnimalId').value = animalId;
-            document.getElementById('weightAnimalName').value = animalName;
-            document.getElementById('weightModal').classList.remove('hidden');
-        }
-
-        function closeWeightModal() {
-            document.getElementById('weightModal').classList.add('hidden');
-            document.getElementById('weightForm').reset();
-        }
-
-        // Feed Modal Functions
-        function openFeedModal(animalId, animalName) {
-            document.getElementById('feedAnimalId').value = animalId;
-            document.getElementById('feedAnimalName').value = animalName;
-            document.getElementById('feedModal').classList.remove('hidden');
-        }
-
-        function closeFeedModal() {
-            document.getElementById('feedModal').classList.add('hidden');
-            document.getElementById('feedForm').reset();
-        }
-
-        // Handle Weight Form Submission
-        document.getElementById('weightForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-
-            const data = {
-                animalId: document.getElementById('weightAnimalId').value,
-                weight: document.getElementById('weightValue').value,
-                recordedDate: document.getElementById('weightDate').value,
-                notes: document.getElementById('weightNotes').value
-            };
-
-            try {
-                const response = await fetch('/api/animals/weight', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(data)
-                });
-
-                const result = await response.json();
-
-                if (result.success) {
-                    alert('✅ Weight recorded successfully! Page will refresh to update dashboard.');
-                    closeWeightModal();
-                    // Reload page to update dashboard
-                    window.location.reload();
-                } else {
-                    alert(`❌ ${result.error}`);
-                }
-            } catch (error) {
-                console.error('Error:', error);
-                alert('❌ Failed to record weight. Please try again.');
+        new Chart(healthCtx, {
+          type: 'bar',
+          data: {
+            labels: animalData.map(a => a.tag),
+            datasets: [{
+              label: 'Health Score',
+              data: animalData.map(a => a.score),
+              backgroundColor: grad,
+              borderRadius: 8,
+              borderSkipped: false,
+              maxBarThickness: 36
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, max: 100, grid: { color: 'rgba(148, 163, 184, 0.15)' } },
+              x: { grid: { display: false } }
             }
+          }
         });
+      }
+    })();
 
-        // Handle Feed Form Submission
-        document.getElementById('feedForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-
-            const data = {
-                animalId: document.getElementById('feedAnimalId').value,
-                feedAmount: document.getElementById('feedAmount').value,
-                feedType: document.getElementById('feedType').value,
-                feedDate: document.getElementById('feedDate').value,
-                notes: document.getElementById('feedNotes').value
-            };
-
-            try {
-                const response = await fetch('/api/animals/feed', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(data)
-                });
-
-                const result = await response.json();
-
-                if (result.success) {
-                    alert('✅ Feed consumption recorded successfully! Page will refresh to update dashboard.');
-                    closeFeedModal();
-                    // Reload page to update dashboard
-                    window.location.reload();
-                } else {
-                    alert(`❌ ${result.error}`);
-                }
-            } catch (error) {
-                console.error('Error:', error);
-                alert('❌ Failed to record feed. Please try again.');
-            }
+    // Herd Filtering
+    let activeStatusFilter = 'ALL';
+    function applyHerdFilters() {
+      const q = (document.getElementById('herdSearch')?.value || '').toLowerCase().trim();
+      document.querySelectorAll('.animal-card').forEach(card => {
+        const statusMatch = activeStatusFilter === 'ALL' || card.dataset.status === activeStatusFilter;
+        const textMatch = !q || (card.dataset.search || '').includes(q);
+        card.style.display = statusMatch && textMatch ? '' : 'none';
+      });
+    }
+    document.getElementById('herdSearch')?.addEventListener('input', applyHerdFilters);
+    document.querySelectorAll('.herd-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeStatusFilter = btn.dataset.status;
+        document.querySelectorAll('.herd-filter-btn').forEach(b => {
+          b.className = 'herd-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:border-emerald-300 transition';
         });
-    </script>
+        btn.className = 'herd-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-600 text-white transition';
+        applyHerdFilters();
+      });
+    });
+
+    // Weight & Feed Modals
+    document.getElementById('weightDate').valueAsDate = new Date();
+    document.getElementById('feedDate').valueAsDate = new Date();
+
+    function openWeightModal(animalId, tagId) {
+      document.getElementById('weightAnimalId').value = animalId;
+      document.getElementById('weightTagLabel').textContent = tagId || '';
+      document.getElementById('weightModal').classList.remove('hidden');
+    }
+    function closeWeightModal() {
+      document.getElementById('weightModal').classList.add('hidden');
+      document.getElementById('weightForm').reset();
+      document.getElementById('weightDate').valueAsDate = new Date();
+    }
+    function openFeedModal(animalId, tagId) {
+      document.getElementById('feedAnimalId').value = animalId;
+      document.getElementById('feedTagLabel').textContent = tagId || '';
+      document.getElementById('feedModal').classList.remove('hidden');
+    }
+    function closeFeedModal() {
+      document.getElementById('feedModal').classList.add('hidden');
+      document.getElementById('feedForm').reset();
+      document.getElementById('feedDate').valueAsDate = new Date();
+    }
+
+    document.getElementById('weightForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const res = await fetch('/api/animals/weight', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            animalId: document.getElementById('weightAnimalId').value,
+            weight: document.getElementById('weightValue').value,
+            recordedDate: document.getElementById('weightDate').value,
+            notes: document.getElementById('weightNotes').value
+          })
+        });
+        const result = await res.json();
+        if (result.success) {
+          showToast('Weight recorded successfully', 'success');
+          closeWeightModal();
+          setTimeout(() => window.location.reload(), 650);
+        } else {
+          showToast(result.error || 'Failed to save weight', 'error');
+        }
+      } catch {
+        showToast('Network error saving weight', 'error');
+      }
+    });
+
+    document.getElementById('feedForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const res = await fetch('/api/animals/feed', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            animalId: document.getElementById('feedAnimalId').value,
+            feedAmount: document.getElementById('feedAmount').value,
+            feedType: document.getElementById('feedType').value,
+            feedDate: document.getElementById('feedDate').value,
+            notes: document.getElementById('feedNotes').value
+          })
+        });
+        const result = await res.json();
+        if (result.success) {
+          showToast('Feed consumption recorded', 'success');
+          closeFeedModal();
+          setTimeout(() => window.location.reload(), 650);
+        } else {
+          showToast(result.error || 'Failed to save feed record', 'error');
+        }
+      } catch {
+        showToast('Network error saving feed', 'error');
+      }
+    });
+  </script>
 </body>
 
 </html>

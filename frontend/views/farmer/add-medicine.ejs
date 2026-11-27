@@ -1,204 +1,283 @@
-<!DOCTYPE html>
-<html lang="en">
+<%- include('../partials/head', { pageTitle: 'Add Medicine - ' + animal.tagId }) %>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Add Medicine - <%= animal.tagId %>
-    </title>
-    <link rel="stylesheet" href="/css/output.css">
-</head>
+<body class="bg-soft-sage min-h-screen font-sans">
+  <%- include('../partials/farmer-sidebar', { activePage: 'dashboard' }) %>
+  <%- include('../partials/toast') %>
 
-<body class="bg-gray-50">
-    <!-- Navigation -->
-    <nav class="bg-white shadow-md">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-16">
-                <a href="/dashboard" class="text-2xl font-bold text-emerald-600">🐄 JeevBandhu</a>
-                <div class="flex items-center space-x-6">
-                    <a href="/dashboard" class="text-gray-700 hover:text-emerald-600 transition">Dashboard</a>
-                    <span class="text-gray-600">Hi, <%= user.name %></span>
-                    <form action="/logout" method="POST" class="inline">
-                        <button type="submit" class="text-red-600 hover:text-red-700 transition">Logout</button>
-                    </form>
-                </div>
+  <div class="lg:ml-64 min-h-screen flex flex-col">
+    <main class="flex-1 w-full px-5 sm:px-8 lg:px-10 py-6 lg:py-8">
+
+      <div class="mb-7">
+        <a href="/animals/<%= animal._id %>" class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-700 hover:text-emerald-800 mb-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/></svg>
+          Back to <%= animal.tagId %> Passport
+        </a>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Log Medical Treatment</h1>
+        <p class="text-sm text-slate-500 mt-1">Record administered medication for <strong class="text-slate-800"><%= animal.tagId %></strong> (<%= animal.species %>)</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <form id="medicineForm" class="lg:col-span-8 space-y-6">
+          <!-- Step 1: Medicine Selection -->
+          <section class="form-section-card">
+            <div class="flex items-center gap-3 mb-5">
+              <span class="w-8 h-8 rounded-xl bg-brand-gradient text-white text-xs font-extrabold flex items-center justify-center">1</span>
+              <div>
+                <h2 class="text-base font-bold text-slate-900">Medication Selection</h2>
+                <p class="text-xs text-slate-500">Filter by category or select custom entry</p>
+              </div>
             </div>
-        </div>
-    </nav>
 
-    <main class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div class="mb-6">
-            <a href="/animals/<%= animal._id %>" class="text-emerald-600 hover:text-emerald-700">← Back to <%=
-                    animal.tagId %></a>
-        </div>
+            <!-- Category Quick Chips -->
+            <div class="flex flex-wrap gap-2 mb-4" id="catFilterBar">
+              <button type="button" data-cat="ALL" class="med-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-600 text-white transition">All</button>
+              <button type="button" data-cat="Antibiotic" class="med-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:border-emerald-300 transition">Antibiotic</button>
+              <button type="button" data-cat="Antiparasitic" class="med-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:border-emerald-300 transition">Antiparasitic</button>
+              <button type="button" data-cat="Anti-inflammatory" class="med-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:border-emerald-300 transition">Anti-inflammatory</button>
+              <button type="button" data-cat="Supplement" class="med-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:border-emerald-300 transition">Supplement</button>
+            </div>
 
-        <div class="card">
-            <h1 class="text-2xl font-bold text-gray-900 mb-6">Add Medical Log</h1>
+            <div class="space-y-4">
+              <div>
+                <label for="medicineSelect" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                  Medicine <span class="text-red-500">*</span>
+                </label>
+                <select id="medicineSelect" name="medicineName" class="input-modern" required>
+                  <option value="">Select a medicine</option>
+                  <% medicines.forEach(med => { %>
+                    <option value="<%= med.name %>" data-withdrawal="<%= med.withdrawalDays %>" data-category="<%= med.category %>">
+                      <%= med.name %> (<%= med.category %>) — <%= med.withdrawalDays %> days withdrawal
+                    </option>
+                  <% }) %>
+                  <option value="custom" data-withdrawal="0" data-category="custom">Custom Medicine (Manual Entry)</option>
+                </select>
+              </div>
 
-            <form id="medicineForm">
-                <div class="space-y-4">
-                    <div>
-                        <label for="medicineSelect" class="block text-sm font-medium text-gray-700 mb-1">
-                            Medicine <span class="text-red-500">*</span>
-                        </label>
-                        <select id="medicineSelect" name="medicineName" class="input-field" required>
-                            <option value="">Select a medicine</option>
-                            <% medicines.forEach(med=> { %>
-                                <option value="<%= med.name %>" data-withdrawal="<%= med.withdrawalDays %>"
-                                    data-category="<%= med.category %>">
-                                    <%= med.name %> (<%= med.category %>) - <%= med.withdrawalDays %> days withdrawal
-                                </option>
-                                <% }) %>
-                                    <option value="custom">Custom Medicine</option>
-                        </select>
-                    </div>
-
-                    <div id="customMedicineDiv" style="display: none;">
-                        <label for="customMedicine" class="block text-sm font-medium text-gray-700 mb-1">
-                            Custom Medicine Name
-                        </label>
-                        <input type="text" id="customMedicine" name="customMedicine" class="input-field">
-                    </div>
-
-                    <div id="withdrawalDiv" style="display: none;">
-                        <label for="withdrawalDays" class="block text-sm font-medium text-gray-700 mb-1">
-                            Withdrawal Days <span class="text-red-500">*</span>
-                        </label>
-                        <input type="number" id="withdrawalDays" name="withdrawalDays" min="0" class="input-field">
-                    </div>
-
-                    <div>
-                        <label for="dosage" class="block text-sm font-medium text-gray-700 mb-1">
-                            Dosage
-                        </label>
-                        <input type="text" id="dosage" name="dosage" class="input-field" placeholder="e.g., 10ml">
-                    </div>
-
-                    <div>
-                        <label for="notes" class="block text-sm font-medium text-gray-700 mb-1">
-                            Notes
-                        </label>
-                        <textarea id="notes" name="notes" rows="3" class="input-field"
-                            placeholder="Additional notes about this treatment"></textarea>
-                    </div>
+              <div id="customMedicineDiv" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                <div>
+                  <label for="customMedicine" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Custom Medicine Name *</label>
+                  <input type="text" id="customMedicine" name="customMedicine" class="input-modern" placeholder="e.g., Enrofloxacin">
                 </div>
-
-                <div class="mt-6 flex space-x-4">
-                    <button type="button" onclick="submitForm()" class="flex-1 btn-primary">
-                        Add Medicine
-                    </button>
-                    <a href="/animals/<%= animal._id %>" class="flex-1 btn-secondary text-center">
-                        Cancel
-                    </a>
+                <div id="withdrawalDiv">
+                  <label for="withdrawalDays" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Withdrawal Days *</label>
+                  <input type="number" id="withdrawalDays" name="withdrawalDays" min="0" class="input-modern" placeholder="e.g., 10">
                 </div>
-            </form>
-        </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Step 2: Dosage & Clinical Notes -->
+          <section class="form-section-card">
+            <div class="flex items-center gap-3 mb-5">
+              <span class="w-8 h-8 rounded-xl bg-brand-gradient text-white text-xs font-extrabold flex items-center justify-center">2</span>
+              <div>
+                <h2 class="text-base font-bold text-slate-900">Dosage &amp; Withdrawal Details</h2>
+                <p class="text-xs text-slate-500">Specify quantity administered and veterinary remarks</p>
+              </div>
+            </div>
+
+            <div class="space-y-4">
+              <div>
+                <label for="dosage" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Dosage</label>
+                <input type="text" id="dosage" name="dosage" class="input-modern" placeholder="e.g., 10ml IM">
+                <div class="flex flex-wrap gap-2 mt-2">
+                  <% ['5ml', '10ml', '15ml', '20ml', '1 bolus'].forEach(d => { %>
+                    <button type="button" onclick="document.getElementById('dosage').value='<%= d %>'" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold transition"><%= d %></button>
+                  <% }) %>
+                </div>
+              </div>
+
+              <div>
+                <label for="notes" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Clinical Notes</label>
+                <textarea id="notes" name="notes" rows="3" class="input-modern" placeholder="Diagnosis symptoms, injection site, vet name..."></textarea>
+              </div>
+            </div>
+          </section>
+
+          <div class="flex flex-col-reverse sm:flex-row gap-3">
+            <a href="/animals/<%= animal._id %>" class="btn-ghost sm:w-40">Cancel</a>
+            <button type="button" onclick="submitForm()" class="btn-primary flex-1 py-3.5 text-base">
+              Record Treatment
+            </button>
+          </div>
+        </form>
+
+        <!-- Live Withdrawal Preview Card -->
+        <aside class="lg:col-span-4 lg:sticky lg:top-6">
+          <div id="withdrawalPreviewCard" class="stat-card border-t-4 border-t-emerald-400">
+            <span class="label-caps text-emerald-400">Live Withdrawal Calculator</span>
+            <h3 id="prevMedName" class="text-xl font-extrabold text-white mt-1">Select a medicine</h3>
+            <p id="prevMedCat" class="text-xs text-slate-400 mt-0.5">Bio-safety impact preview</p>
+
+            <div class="mt-5 p-4 rounded-xl bg-white/5 border border-white/10 space-y-3 text-xs">
+              <div class="flex justify-between items-center">
+                <span class="text-slate-400">Withdrawal Period</span>
+                <span id="prevDays" class="text-lg font-extrabold text-emerald-300">0 days</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-slate-400">Marketplace Status</span>
+                <span id="prevLockStatus" class="font-bold text-emerald-300">Remains BioSafe</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-slate-400">Estimated Safe Date</span>
+                <span id="prevSafeDate" class="font-bold text-white">Immediate</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
     </main>
 
-    <!-- Warning Modal -->
-    <div id="warningModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
-        <div class="bg-white rounded-lg p-8 max-w-md mx-4">
-            <div class="text-center">
-                <div class="text-6xl mb-4">⚠️</div>
-                <h2 class="text-2xl font-bold text-gray-900 mb-4">Withdrawal Period Warning</h2>
-                <p class="text-gray-700 mb-2" id="warningText"></p>
-                <div class="bg-yellow-50 border border-yellow-400 text-yellow-800 px-4 py-3 rounded-lg mb-6">
-                    <strong>Important:</strong> This animal will be <strong>LOCKED</strong> out of the marketplace
-                    during this period.
-                </div>
-                <div class="flex space-x-4">
-                    <button onclick="confirmAddMedicine()" class="flex-1 btn-danger">
-                        Confirm & Lock Animal
-                    </button>
-                    <button onclick="closeModal()" class="flex-1 btn-secondary">
-                        Cancel
-                    </button>
-                </div>
-            </div>
-        </div>
+    <%- include('../partials/footer') %>
+  </div>
+
+  <!-- Withdrawal Lock Warning Modal -->
+  <div id="warningModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm hidden flex items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-red-100 animate-slide-up text-center">
+      <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center animate-beacon-red">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
+      </div>
+      <h2 class="text-xl font-extrabold text-slate-900 mb-2">Withdrawal Period Lock</h2>
+      <p class="text-sm text-slate-600 mb-4" id="warningText"></p>
+      <div class="bg-amber-50 border border-amber-200 text-amber-900 px-4 py-3 rounded-xl mb-6 text-xs font-medium">
+        <strong>Bio-Safety Enforcement:</strong> <%= animal.tagId %> will be <strong>LOCKED</strong> from marketplace listings until the withdrawal countdown ends.
+      </div>
+      <div class="flex gap-3">
+        <button type="button" onclick="closeModal()" class="flex-1 btn-ghost">Cancel</button>
+        <button type="button" onclick="confirmAddMedicine()" class="flex-1 btn-danger">Confirm &amp; Lock</button>
+      </div>
     </div>
+  </div>
 
-    <script>
-        let formData = null;
+  <script>
+    let formData = null;
+    const medSelect = document.getElementById('medicineSelect');
+    const customDiv = document.getElementById('customMedicineDiv');
+    const customMedInput = document.getElementById('customMedicine');
+    const withdrawalInput = document.getElementById('withdrawalDays');
 
-        // Handle medicine selection
-        document.getElementById('medicineSelect').addEventListener('change', function () {
-            const customDiv = document.getElementById('customMedicineDiv');
-            const withdrawalDiv = document.getElementById('withdrawalDiv');
-
-            if (this.value === 'custom') {
-                customDiv.style.display = 'block';
-                withdrawalDiv.style.display = 'block';
-                document.getElementById('customMedicine').required = true;
-                document.getElementById('withdrawalDays').required = true;
-            } else if (this.value) {
-                customDiv.style.display = 'none';
-                withdrawalDiv.style.display = 'none';
-                document.getElementById('customMedicine').required = false;
-                document.getElementById('withdrawalDays').required = false;
-            }
+    // Category filter buttons
+    document.querySelectorAll('.med-cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cat = btn.dataset.cat;
+        document.querySelectorAll('.med-cat-btn').forEach(b => {
+          b.className = 'med-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:border-emerald-300 transition';
         });
+        btn.className = 'med-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-600 text-white transition';
 
-        function submitForm() {
-            const form = document.getElementById('medicineForm');
-            if (!form.checkValidity()) {
-                form.reportValidity();
-                return;
-            }
+        Array.from(medSelect.options).forEach(opt => {
+          if (!opt.value || opt.value === 'custom') { opt.hidden = false; return; }
+          opt.hidden = !(cat === 'ALL' || opt.dataset.category === cat);
+        });
+      });
+    });
 
-            const medicineSelect = document.getElementById('medicineSelect');
-            const selectedOption = medicineSelect.selectedOptions[0];
+    function updateWithdrawalPreview() {
+      const opt = medSelect.selectedOptions[0];
+      let days = 0;
+      let name = 'Select a medicine';
+      let cat = 'Bio-safety impact preview';
 
-            let withdrawalDays = 0;
-            let medicineName = medicineSelect.value;
+      if (medSelect.value === 'custom') {
+        name = customMedInput.value.trim() || 'Custom Medicine';
+        cat = 'Custom Entry';
+        days = Math.max(0, parseInt(withdrawalInput.value, 10) || 0);
+      } else if (medSelect.value && opt) {
+        name = medSelect.value;
+        cat = opt.dataset.category || 'Veterinary';
+        days = parseInt(opt.dataset.withdrawal, 10) || 0;
+      }
 
-            if (medicineSelect.value === 'custom') {
-                withdrawalDays = parseInt(document.getElementById('withdrawalDays').value);
-                medicineName = document.getElementById('customMedicine').value;
-            } else {
-                withdrawalDays = parseInt(selectedOption.getAttribute('data-withdrawal'));
-            }
+      document.getElementById('prevMedName').textContent = name;
+      document.getElementById('prevMedCat').textContent = cat;
+      document.getElementById('prevDays').textContent = `${days} day(s)`;
 
-            formData = new FormData(form);
+      const card = document.getElementById('withdrawalPreviewCard');
+      const statusEl = document.getElementById('prevLockStatus');
+      const dateEl = document.getElementById('prevSafeDate');
 
-            // Show warning modal if withdrawal > 0
-            if (withdrawalDays > 0) {
-                const warningText = `Administering "${selectedOption.getAttribute('data-category') === 'custom' ? medicineName : selectedOption.text.split(' (')[0]}" will lock <%= animal.tagId %> for ${withdrawalDays} day(s).`;
-                document.getElementById('warningText').textContent = warningText;
-                document.getElementById('warningModal').classList.remove('hidden');
-            } else {
-                // No withdrawal, submit directly
-                confirmAddMedicine();
-            }
+      if (days > 0) {
+        const safe = new Date();
+        safe.setDate(safe.getDate() + days);
+        dateEl.textContent = safe.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+        statusEl.textContent = 'LOCKED (' + days + 'd)';
+        statusEl.className = 'font-bold text-red-400';
+        document.getElementById('prevDays').className = 'text-lg font-extrabold text-red-400';
+        card.className = 'stat-card border-t-4 border-t-red-500';
+      } else {
+        dateEl.textContent = 'Immediate';
+        statusEl.textContent = 'Remains BioSafe';
+        statusEl.className = 'font-bold text-emerald-300';
+        document.getElementById('prevDays').className = 'text-lg font-extrabold text-emerald-300';
+        card.className = 'stat-card border-t-4 border-t-emerald-400';
+      }
+    }
+
+    medSelect.addEventListener('change', function () {
+      if (this.value === 'custom') {
+        customDiv.classList.remove('hidden');
+        customMedInput.required = true;
+        withdrawalInput.required = true;
+      } else {
+        customDiv.classList.add('hidden');
+        customMedInput.required = false;
+        withdrawalInput.required = false;
+      }
+      updateWithdrawalPreview();
+    });
+    customMedInput.addEventListener('input', updateWithdrawalPreview);
+    withdrawalInput.addEventListener('input', updateWithdrawalPreview);
+
+    function submitForm() {
+      const form = document.getElementById('medicineForm');
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+      const selectedOption = medSelect.selectedOptions[0];
+      let withdrawalDays = 0;
+      let medicineName = medSelect.value;
+
+      if (medSelect.value === 'custom') {
+        withdrawalDays = parseInt(withdrawalInput.value, 10) || 0;
+        medicineName = customMedInput.value;
+      } else {
+        withdrawalDays = parseInt(selectedOption.getAttribute('data-withdrawal'), 10) || 0;
+      }
+
+      formData = new FormData(form);
+      if (withdrawalDays > 0) {
+        document.getElementById('warningText').textContent = `Administering "${medicineName}" will place <%= animal.tagId %> under withdrawal lock for ${withdrawalDays} day(s).`;
+        document.getElementById('warningModal').classList.remove('hidden');
+      } else {
+        confirmAddMedicine();
+      }
+    }
+
+    function closeModal() {
+      document.getElementById('warningModal').classList.add('hidden');
+    }
+
+    async function confirmAddMedicine() {
+      try {
+        const res = await fetch('/animals/<%= animal._id %>/add-medicine', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(Object.fromEntries(formData))
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(data.locked ? `Medicine logged — locked for ${data.withdrawalDays} day(s)` : 'Medicine logged successfully', 'success');
+          setTimeout(() => { window.location.href = '/animals/<%= animal._id %>'; }, 700);
+        } else {
+          showToast(data.error || 'Failed to add medicine', 'error');
         }
-
-        function closeModal() {
-            document.getElementById('warningModal').classList.add('hidden');
-        }
-
-        async function confirmAddMedicine() {
-            try {
-                const response = await fetch('/animals/<%= animal._id %>/add-medicine', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(Object.fromEntries(formData))
-                });
-
-                const data = await response.json();
-
-                if (data.success) {
-                    alert(`Medicine added successfully! ${data.locked ? 'Animal is now LOCKED for ' + data.withdrawalDays + ' day(s).' : ''}`);
-                    window.location.href = '/animals/<%= animal._id %>';
-                } else {
-                    alert('Error: ' + data.error);
-                }
-            } catch (error) {
-                alert('Failed to add medicine');
-            }
-
-            closeModal();
-        }
-    </script>
+      } catch {
+        showToast('Network error adding medicine', 'error');
+      }
+      closeModal();
+    }
+  </script>
 </body>
 
 </html>

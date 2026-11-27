@@ -1,502 +1,340 @@
-<!DOCTYPE html>
-<html lang="en">
+<%- include('../partials/head', { pageTitle: 'Farmer Community - JeevBandhu' }) %>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Community - JeevBandhu</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/output.css">
-</head>
+<body class="bg-soft-sage min-h-screen font-sans">
+  <%- include('../partials/farmer-sidebar', { activePage: 'community' }) %>
+  <%- include('../partials/toast') %>
 
-<body class="bg-surface-light min-h-screen font-sans">
-    <!-- Canonical farmer top nav -->
-    <nav class="nav-glass sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-16">
-                <a href="/dashboard" class="flex items-center gap-2 text-xl font-extrabold gradient-text">
-                    <span class="text-2xl">🐄</span> JeevBandhu
-                </a>
-                <div class="hidden lg:flex items-center gap-6">
-                    <a href="/dashboard" class="nav-link">Dashboard</a>
-                    <div class="relative group">
-                        <button class="nav-link inline-flex items-center gap-1">Farm
-                            <svg class="w-3.5 h-3.5 transition-transform group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                        </button>
-                        <div class="absolute left-0 top-full pt-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
-                            <div class="w-56 bg-white rounded-2xl shadow-xl border border-emerald-100 py-2 overflow-hidden">
-                                <a href="/animals/add" class="block px-4 py-2.5 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-700">➕ Add Animal</a>
-                                <a href="/dashboard" class="block px-4 py-2.5 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-700">📊 My Animals</a>
-                                <a href="/ai-assistant" class="block px-4 py-2.5 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-700">🩺 AI Diagnosis</a>
-                                <a href="/guide/medicine-guide" class="block px-4 py-2.5 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-700">💊 Medicine Guide</a>
-                                <a href="/compliance" class="block px-4 py-2.5 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-700">✅ Biosecurity</a>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="relative group">
-                        <button class="nav-link inline-flex items-center gap-1">Commerce
-                            <svg class="w-3.5 h-3.5 transition-transform group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                        </button>
-                        <div class="absolute left-0 top-full pt-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
-                            <div class="w-56 bg-white rounded-2xl shadow-xl border border-emerald-100 py-2 overflow-hidden">
-                                <a href="/marketplace" class="block px-4 py-2.5 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-700">🛒 Browse Marketplace</a>
-                                <a href="/list-product" class="block px-4 py-2.5 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-700">➕ List Product</a>
-                                <a href="/my-products" class="block px-4 py-2.5 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-700">📦 My Products</a>
-                                <a href="/orders/sales" class="block px-4 py-2.5 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-700">💰 Sales</a>
-                            </div>
-                        </div>
-                    </div>
-                    <a href="/community" class="nav-link active">Community</a>
-                    <span class="px-3 py-1.5 bg-emerald-50 text-emerald-800 rounded-full text-sm font-semibold">Hi, <%= user.name %></span>
-                    <form action="/logout" method="POST" class="inline">
-                        <button type="submit" class="text-red-600 hover:text-red-700 font-medium transition">Logout</button>
-                    </form>
+  <div class="lg:ml-64 min-h-screen flex flex-col">
+    <main class="flex-1 w-full px-5 sm:px-8 lg:px-10 py-6 lg:py-8">
+
+      <!-- Community Header Banner -->
+      <div class="relative overflow-hidden rounded-3xl bg-hero-dark p-6 sm:p-8 mb-7 text-white shadow-lg">
+        <div class="absolute -right-8 -top-10 w-56 h-56 bg-emerald-300/15 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="label-caps text-emerald-200">Peer Veterinary &amp; Herd Network</span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1">Farmer Community Forum</h1>
+            <p class="text-sm text-emerald-100/90 mt-1 max-w-2xl">
+              Collaborate with verified farmers across India on herd health, monsoon feed mixes, breeding, and biosecurity protocols.
+            </p>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <div class="px-4 py-2.5 rounded-2xl bg-white/10 border border-white/15 text-center">
+              <p class="text-xl font-extrabold text-white leading-none"><%= posts.length %></p>
+              <p class="text-[10px] uppercase tracking-wider text-emerald-200 mt-1 font-bold">Discussions</p>
+            </div>
+            <a href="#composerCard" class="btn-gold py-2.5 px-4 text-xs">+ Ask Community</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Main Feed Column -->
+        <div class="lg:col-span-8 space-y-6">
+
+          <!-- Sleek Post Composer -->
+          <div id="composerCard" class="form-section-card border-t-4 border-t-emerald-500">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-full bg-brand-gradient text-white flex items-center justify-center font-extrabold text-sm">
+                  <%= (user.name || 'F').trim().charAt(0).toUpperCase() %>
                 </div>
-                <!-- Mobile hamburger -->
-                <button id="mobileMenuBtn" class="lg:hidden flex flex-col justify-center items-center w-10 h-10 hamburger z-50 relative" aria-label="Menu">
-                    <span class="block w-6 h-0.5 bg-gray-700 mb-1"></span>
-                    <span class="block w-6 h-0.5 bg-gray-700 mb-1"></span>
-                    <span class="block w-6 h-0.5 bg-gray-700"></span>
+                <div>
+                  <p class="text-sm font-extrabold text-slate-900">Start a New Discussion</p>
+                  <p class="text-xs text-slate-500">Posting as <%= user.name %></p>
+                </div>
+              </div>
+              <span class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                Verified Farmer
+              </span>
+            </div>
+
+            <form id="newPostForm" class="space-y-3.5">
+              <input type="text" id="postTitle" class="input-modern font-semibold" placeholder="Headline: e.g., Best mineral mix for Gir cows during summer?">
+              <textarea id="postContent" rows="3" class="input-modern resize-none" placeholder="Describe symptoms, feed routines, or practical lessons from your farm..."></textarea>
+
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                <!-- Category Pill Selector synced to #postCategory -->
+                <div class="flex flex-wrap items-center gap-1.5" id="composerCats">
+                  <input type="hidden" id="postCategory" value="General">
+                  <% ['General', 'Disease', 'Feed', 'Breeding'].forEach((cat, idx) => { %>
+                    <button type="button" data-cat="<%= cat %>"
+                      class="comp-cat-btn px-3 py-1.5 rounded-full text-xs font-bold transition <%= idx === 0 ? 'bg-emerald-600 text-white shadow-sm' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100' %>">
+                      <%= cat %>
+                    </button>
+                  <% }) %>
+                </div>
+
+                <button type="submit" class="btn-primary py-2.5 px-5 text-xs shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/></svg>
+                  Publish Post
                 </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Filter & Search Bar -->
+          <div class="glass-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-1.5">
+              <% ['All', 'Disease', 'Feed', 'Breeding'].forEach(cat => { %>
+                <a href="/community?category=<%= cat %>"
+                  class="px-3.5 py-1.5 rounded-full text-xs font-bold transition <%= currentCategory === cat ? 'bg-emerald-600 text-white shadow-sm' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100' %>">
+                  <%= cat %>
+                </a>
+              <% }) %>
             </div>
-        </div>
-        <div id="mobileMenu" class="mobile-menu hidden fixed top-0 right-0 h-full w-72 bg-white shadow-2xl z-40 lg:hidden overflow-y-auto">
-            <div class="flex flex-col p-6 pt-20 space-y-1">
-                <a href="/dashboard" class="text-gray-700 hover:text-emerald-600 font-medium py-2.5 border-b border-gray-100">🏠 Dashboard</a>
-                <a href="/animals/add" class="text-gray-700 hover:text-emerald-600 font-medium py-2.5 border-b border-gray-100">➕ Add Animal</a>
-                <a href="/ai-assistant" class="text-gray-700 hover:text-emerald-600 font-medium py-2.5 border-b border-gray-100">🩺 AI Diagnosis</a>
-                <a href="/guide/medicine-guide" class="text-gray-700 hover:text-emerald-600 font-medium py-2.5 border-b border-gray-100">💊 Medicine Guide</a>
-                <a href="/compliance" class="text-gray-700 hover:text-emerald-600 font-medium py-2.5 border-b border-gray-100">✅ Biosecurity</a>
-                <a href="/marketplace" class="text-gray-700 hover:text-emerald-600 font-medium py-2.5 border-b border-gray-100">🛒 Marketplace</a>
-                <a href="/list-product" class="text-gray-700 hover:text-emerald-600 font-medium py-2.5 border-b border-gray-100">📦 List Product</a>
-                <a href="/my-products" class="text-gray-700 hover:text-emerald-600 font-medium py-2.5 border-b border-gray-100">📦 My Products</a>
-                <a href="/orders/sales" class="text-gray-700 hover:text-emerald-600 font-medium py-2.5 border-b border-gray-100">💰 Sales</a>
-                <a href="/community" class="text-emerald-700 font-semibold py-2.5 border-b border-gray-100">👥 Community</a>
-                <span class="text-emerald-800 font-semibold px-3 py-2 bg-emerald-50 rounded-full text-center mt-2">Hi, <%= user.name %></span>
-                <form action="/logout" method="POST"><button type="submit" class="w-full text-left text-red-600 hover:text-red-700 font-medium py-2.5">Logout</button></form>
+            <div class="relative w-full sm:w-64">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+              <input type="text" id="searchInput" value="<%= searchQuery %>" placeholder="Search discussions..." class="input-modern py-2 pl-9 text-xs">
             </div>
-        </div>
-    </nav>
+          </div>
 
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <!-- Page header -->
-        <div class="mb-8 reveal">
-            <h1 class="section-title text-3xl font-extrabold text-gray-900">Community</h1>
-            <p class="text-gray-600 mt-3">Connect, share, and learn with fellow farmers across India.</p>
-        </div>
+          <!-- Posts Feed -->
+          <% if (posts.length === 0) { %>
+            <div class="glass-card text-center py-14 px-6">
+              <h3 class="text-lg font-extrabold text-slate-800 mb-1">No discussions found</h3>
+              <p class="text-sm text-slate-500">Start the first conversation in this topic above.</p>
+            </div>
+          <% } else { %>
+            <div class="space-y-4">
+              <% posts.forEach(post => {
+                const catColors = {
+                  Disease: 'bg-rose-50 text-rose-700 border-rose-200',
+                  Feed: 'bg-amber-50 text-amber-800 border-amber-200',
+                  Breeding: 'bg-sky-50 text-sky-700 border-sky-200',
+                  General: 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                };
+                const badgeCls = catColors[post.category] || catColors.General;
+              %>
+                <article class="card-interactive p-5 sm:p-6">
+                  <div class="flex items-start justify-between gap-3 mb-3">
+                    <div class="flex items-center gap-3">
+                      <div class="w-10 h-10 rounded-full bg-brand-gradient text-white flex items-center justify-center font-extrabold text-sm shrink-0">
+                        <%= (post.authorName || '?').trim().charAt(0).toUpperCase() %>
+                      </div>
+                      <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                          <p class="text-sm font-extrabold text-slate-900"><%= post.authorName %></p>
+                          <span class="px-2.5 py-0.5 rounded-full border text-[11px] font-bold <%= badgeCls %>"><%= post.category %></span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-0.5"><%= new Date(post.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) %></p>
+                      </div>
+                    </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-            <!-- Main feed column -->
-            <div class="lg:col-span-2 max-w-2xl w-full">
+                    <% if (post.authorId.toString() === user.id) { %>
+                      <button type="button" onclick="deletePost('<%= post._id %>')" class="px-2.5 py-1 rounded-lg text-xs font-bold text-red-600 hover:bg-red-50 transition">
+                        Delete
+                      </button>
+                    <% } %>
+                  </div>
 
-                <!-- Create-post composer -->
-                <div id="newPostModal" class="card-premium mb-6 reveal">
-                    <form id="newPostForm">
-                        <div class="flex items-start gap-4">
-                            <div class="w-11 h-11 shrink-0 rounded-full bg-brand-gradient text-white flex items-center justify-center font-bold text-lg shadow-glow-emerald">
-                                <%= (user.name || '?').trim().charAt(0).toUpperCase() %>
-                            </div>
+                  <h2 class="text-lg font-extrabold text-slate-900 mb-1.5"><%= post.title || 'Community Discussion' %></h2>
+                  <p class="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed mb-4"><%= post.content %></p>
+
+                  <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-emerald-100/70">
+                    <div class="flex items-center gap-3">
+                      <button type="button" id="like-btn-<%= post._id %>" onclick="toggleLike('<%= post._id %>')"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50/70 hover:bg-emerald-100 text-emerald-800 text-xs font-bold transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.633 10.5c.806 0 1.533-.446 2.031-1.08a9.041 9.041 0 012.861-2.4c.723-.384 1.35-.956 1.653-1.715a4.498 4.498 0 00.322-1.672V3a.75.75 0 01.75-.75A2.25 2.25 0 0116.5 4.5c0 1.152-.26 2.243-.723 3.218-.266.558.107 1.282.725 1.282h3.126c1.026 0 1.945.694 2.054 1.715.045.422.068.85.068 1.285a11.95 11.95 0 01-2.649 7.521c-.388.482-.987.729-1.605.729H13.48c-.483 0-.964-.078-1.423-.23l-3.114-1.04a4.501 4.501 0 00-1.423-.23H5.904M14.25 9h2.25M5.904 18.75c.083.205.173.405.27.602.197.4-.078.898-.523.898h-.908c-.889 0-1.713-.518-1.972-1.368a12 12 0 01-.521-3.507c0-1.553.295-3.036.831-4.398C3.387 10.203 4.167 9.75 5 9.75h1.053c.472 0 .745.556.5.96a8.958 8.958 0 00-1.302 4.665c0 1.194.232 2.333.654 3.375z"/></svg>
+                        <span id="like-count-<%= post._id %>"><%= post.likeCount || 0 %></span> Upvotes
+                      </button>
+
+                      <button type="button" onclick="showReplies('<%= post._id %>')"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 text-xs font-bold transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z"/></svg>
+                        <span><%= post.replyCount || 0 %> Replies</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Expandable Replies Drawer -->
+                  <div id="replies-<%= post._id %>" class="hidden mt-4 pt-4 border-t border-emerald-100 space-y-3 animate-fade-in">
+                    <div class="flex gap-2">
+                      <input type="text" id="reply-input-<%= post._id %>" class="input-modern py-2 text-xs flex-1" placeholder="Share your advice or experience...">
+                      <button type="button" onclick="addReply('<%= post._id %>')" class="btn-primary py-2 px-4 text-xs shrink-0">Send Reply</button>
+                    </div>
+                    <div class="space-y-2.5">
+                      <% if (post.replies && post.replies.length > 0) { %>
+                        <% post.replies.forEach(reply => { %>
+                          <div class="flex items-start gap-2.5 bg-emerald-50/60 border border-emerald-100 p-3 rounded-xl text-xs">
+                            <span class="w-6 h-6 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center shrink-0 text-[10px]">
+                              <%= (reply.authorName || '?').trim().charAt(0).toUpperCase() %>
+                            </span>
                             <div class="flex-1 min-w-0">
-                                <input type="text" id="postTitle" class="input-field w-full mb-3"
-                                    placeholder="e.g., My piglets have diarrhea - what should I do?">
-                                <textarea id="postContent" rows="3" class="input-field w-full resize-none"
-                                    placeholder="Describe your question or share your experience..."></textarea>
-                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-3">
-                                    <select id="postCategory" class="input-field py-2 text-sm w-full sm:w-auto">
-                                        <option value="General">General</option>
-                                        <option value="Disease">Disease</option>
-                                        <option value="Feed">Feed</option>
-                                        <option value="Breeding">Breeding</option>
-                                    </select>
-                                    <button type="submit" class="btn-primary inline-flex items-center justify-center gap-2">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
-                                        Post
-                                    </button>
-                                </div>
+                              <div class="flex items-center justify-between gap-2 mb-0.5">
+                                <span class="font-bold text-slate-900"><%= reply.authorName %></span>
+                                <span class="text-slate-400"><%= new Date(reply.createdAt).toLocaleDateString('en-IN') %></span>
+                              </div>
+                              <p class="text-slate-700 leading-relaxed"><%= reply.content %></p>
                             </div>
-                        </div>
-                    </form>
-                </div>
-
-                <!-- Search and category filters -->
-                <div class="card mb-6 reveal">
-                    <div class="flex flex-col gap-4">
-                        <div class="relative">
-                            <svg class="w-5 h-5 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                            <input type="text" id="searchInput" placeholder="Search posts..." value="<%= searchQuery %>"
-                                class="input-field w-full pl-11">
-                        </div>
-                        <div class="flex gap-2 flex-wrap">
-                            <a href="/community?category=All"
-                                class="px-4 py-2 rounded-full text-sm font-semibold transition <%= currentCategory === 'All' ? 'bg-brand-gradient text-white shadow-glow-emerald' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100' %>">
-                                All
-                            </a>
-                            <a href="/community?category=Disease"
-                                class="px-4 py-2 rounded-full text-sm font-semibold transition <%= currentCategory === 'Disease' ? 'bg-brand-gradient text-white shadow-glow-emerald' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100' %>">
-                                Disease
-                            </a>
-                            <a href="/community?category=Feed"
-                                class="px-4 py-2 rounded-full text-sm font-semibold transition <%= currentCategory === 'Feed' ? 'bg-brand-gradient text-white shadow-glow-emerald' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100' %>">
-                                Feed
-                            </a>
-                            <a href="/community?category=Breeding"
-                                class="px-4 py-2 rounded-full text-sm font-semibold transition <%= currentCategory === 'Breeding' ? 'bg-brand-gradient text-white shadow-glow-emerald' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100' %>">
-                                Breeding
-                            </a>
-                        </div>
+                          </div>
+                        <% }) %>
+                      <% } %>
                     </div>
-                </div>
-
-                <!-- Posts feed -->
-                <div id="postsFeed">
-                    <% if (posts.length===0) { %>
-                        <div class="card text-center py-14 reveal">
-                            <svg class="w-14 h-14 mx-auto text-emerald-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
-                            <h3 class="text-xl font-bold text-gray-900 mb-2">No posts yet</h3>
-                            <p class="text-gray-600">Be the first to share something with the community!</p>
-                        </div>
-                        <% } else { %>
-                            <% posts.forEach(post=> { %>
-                                <div class="card mb-6 reveal hover:shadow-lg transition-shadow">
-                                    <!-- Post header: avatar + author + meta -->
-                                    <div class="flex items-start gap-3 mb-4">
-                                        <div class="w-11 h-11 shrink-0 rounded-full bg-gradient-to-br from-emerald-500 to-teal-700 text-white flex items-center justify-center font-bold text-lg">
-                                            <%= (post.authorName || '?').trim().charAt(0).toUpperCase() %>
-                                        </div>
-                                        <div class="flex-1 min-w-0">
-                                            <div class="flex items-center gap-2 flex-wrap">
-                                                <span class="font-semibold text-gray-900">
-                                                    <%= post.authorName %>
-                                                </span>
-                                                <span class="text-gray-400">•</span>
-                                                <span class="text-sm text-gray-500">
-                                                    <%= new Date(post.createdAt).toLocaleDateString('en-IN', { day: '2-digit' ,
-                                                        month: '2-digit' , year: 'numeric' }) %>
-                                                </span>
-                                            </div>
-                                            <span class="inline-block mt-1 px-2.5 py-0.5 bg-emerald-100 text-emerald-700 rounded-full text-xs font-semibold">
-                                                <%= post.category %>
-                                            </span>
-                                        </div>
-                                        <% if (post.authorId.toString()===user.id) { %>
-                                            <button onclick="deletePost('<%= post._id %>')"
-                                                class="shrink-0 inline-flex items-center gap-1 text-red-600 hover:text-red-700 text-sm font-semibold transition">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                                                Delete
-                                            </button>
-                                            <% } %>
-                                    </div>
-
-                                    <!-- Post title + content -->
-                                    <h2 class="text-xl font-bold text-gray-900 mb-2">
-                                        <%= post.title || 'Untitled Post' %>
-                                    </h2>
-                                    <p class="text-gray-800 mb-4 whitespace-pre-wrap">
-                                        <%= post.content %>
-                                    </p>
-
-                                    <div class="border-t border-gray-100 pt-3">
-                                        <!-- Like and reply actions -->
-                                        <div class="flex items-center gap-6">
-                                            <button onclick="toggleLike('<%= post._id %>')"
-                                                class="flex items-center gap-2 text-gray-600 hover:text-emerald-600 transition font-medium">
-                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"/></svg>
-                                                <span id="like-count-<%= post._id %>">
-                                                    <%= post.likeCount || 0 %>
-                                                </span>
-                                            </button>
-                                            <button onclick="showReplies('<%= post._id %>')"
-                                                class="flex items-center gap-2 text-gray-600 hover:text-emerald-600 transition font-medium">
-                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
-                                                <span id="reply-count-<%= post._id %>">
-                                                    <%= post.replyCount || 0 %> replies
-                                                </span>
-                                            </button>
-                                        </div>
-
-                                        <!-- Replies section (hidden by default) -->
-                                        <div id="replies-<%= post._id %>" class="hidden mt-4 pt-4 border-t border-gray-100">
-                                            <h4 class="font-semibold text-gray-900 mb-3">Replies</h4>
-
-                                            <!-- Reply form -->
-                                            <div class="mb-4 pl-4 border-l-2 border-emerald-200">
-                                                <textarea id="reply-input-<%= post._id %>" rows="2"
-                                                    class="input-field w-full resize-none"
-                                                    placeholder="Write a reply..."></textarea>
-                                                <button onclick="addReply('<%= post._id %>')"
-                                                    class="btn-primary mt-2 text-sm px-4 py-2">
-                                                    Post Reply
-                                                </button>
-                                            </div>
-
-                                            <!-- Existing replies -->
-                                            <div id="reply-list-<%= post._id %>" class="pl-4 space-y-2">
-                                                <% if (post.replies && post.replies.length> 0) { %>
-                                                    <% post.replies.forEach(reply=> { %>
-                                                        <div class="bg-emerald-50 p-3 rounded-xl">
-                                                            <div class="flex items-center gap-2 mb-1">
-                                                                <span class="w-6 h-6 shrink-0 rounded-full bg-gradient-to-br from-emerald-500 to-teal-700 text-white flex items-center justify-center text-xs font-bold">
-                                                                    <%= (reply.authorName || '?').trim().charAt(0).toUpperCase() %>
-                                                                </span>
-                                                                <span class="font-semibold text-sm text-gray-900">
-                                                                    <%= reply.authorName %>
-                                                                </span>
-                                                                <span class="text-xs text-gray-500">
-                                                                    <%= new Date(reply.createdAt).toLocaleDateString('en-IN') %>
-                                                                </span>
-                                                            </div>
-                                                            <p class="text-sm text-gray-700">
-                                                                <%= reply.content %>
-                                                            </p>
-                                                        </div>
-                                                        <% }) %>
-                                                            <% } %>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <% }) %>
-                                    <% } %>
-                </div>
+                  </div>
+                </article>
+              <% }) %>
             </div>
-
-            <!-- Right sidebar (hidden on mobile) -->
-            <aside class="hidden lg:block space-y-6">
-                <div class="card reveal">
-                    <p class="label-caps text-emerald-700 mb-4">Top Contributors</p>
-                    <ul class="space-y-4">
-                        <li class="flex items-center gap-3">
-                            <span class="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-500 to-teal-700 text-white flex items-center justify-center font-bold text-sm">R</span>
-                            <div class="min-w-0">
-                                <p class="text-sm font-semibold text-gray-900">Ramesh Patil</p>
-                                <p class="text-xs text-gray-500">Dairy farming, Maharashtra</p>
-                            </div>
-                        </li>
-                        <li class="flex items-center gap-3">
-                            <span class="w-9 h-9 rounded-full bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center font-bold text-sm">S</span>
-                            <div class="min-w-0">
-                                <p class="text-sm font-semibold text-gray-900">Sunita Devi</p>
-                                <p class="text-xs text-gray-500">Poultry care, Bihar</p>
-                            </div>
-                        </li>
-                        <li class="flex items-center gap-3">
-                            <span class="w-9 h-9 rounded-full bg-gradient-to-br from-sky-500 to-indigo-600 text-white flex items-center justify-center font-bold text-sm">K</span>
-                            <div class="min-w-0">
-                                <p class="text-sm font-semibold text-gray-900">Karthik Reddy</p>
-                                <p class="text-xs text-gray-500">Goat rearing, Telangana</p>
-                            </div>
-                        </li>
-                    </ul>
-                </div>
-
-                <div class="card reveal">
-                    <p class="label-caps text-emerald-700 mb-4">Trending Topics</p>
-                    <div class="flex flex-wrap gap-2">
-                        <a href="/community?category=Disease" class="px-3 py-1.5 bg-emerald-50 text-emerald-800 rounded-full text-xs font-semibold hover:bg-emerald-100 transition">#DiseasePrevention</a>
-                        <a href="/community?category=Feed" class="px-3 py-1.5 bg-emerald-50 text-emerald-800 rounded-full text-xs font-semibold hover:bg-emerald-100 transition">#MonsoonFeed</a>
-                        <a href="/community?category=Breeding" class="px-3 py-1.5 bg-emerald-50 text-emerald-800 rounded-full text-xs font-semibold hover:bg-emerald-100 transition">#Breeding</a>
-                        <a href="/community?category=All" class="px-3 py-1.5 bg-emerald-50 text-emerald-800 rounded-full text-xs font-semibold hover:bg-emerald-100 transition">#BioSecurity</a>
-                    </div>
-                    <p class="text-xs text-gray-500 mt-4">Join the conversation — ask a question or share what worked on your farm.</p>
-                </div>
-            </aside>
+          <% } %>
         </div>
+
+        <!-- Right Sidebar -->
+        <aside class="lg:col-span-4 space-y-5 lg:sticky lg:top-6">
+          <div class="stat-card border-t-4 border-t-amber-300">
+            <span class="label-caps text-emerald-200">Community Tip</span>
+            <h3 class="text-base font-extrabold text-white mt-1">Need immediate symptom triage?</h3>
+            <p class="text-xs text-emerald-100/90 mt-1.5 leading-relaxed">
+              Use our AI Vet Assistant for instant disease triage and withdrawal-safe medicine lookups before treating your herd.
+            </p>
+            <a href="/ai-assistant" class="btn-gold w-full mt-4 py-2 text-xs">Open AI Vet Diagnosis →</a>
+          </div>
+
+          <div class="glass-card p-5">
+            <p class="label-caps text-emerald-700 mb-3.5">Top Contributors</p>
+            <ul class="space-y-3.5 text-xs">
+              <li class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <span class="w-9 h-9 rounded-full bg-brand-gradient text-white flex items-center justify-center font-bold">R</span>
+                  <div><p class="font-bold text-slate-900">Ramesh Patil</p><p class="text-slate-500">Dairy · Kolhapur</p></div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold">Expert</span>
+              </li>
+              <li class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <span class="w-9 h-9 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold">S</span>
+                  <div><p class="font-bold text-slate-900">Sunita Devi</p><p class="text-slate-500">Poultry · Patna</p></div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-bold">Mentor</span>
+              </li>
+              <li class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <span class="w-9 h-9 rounded-full bg-sky-600 text-white flex items-center justify-center font-bold">K</span>
+                  <div><p class="font-bold text-slate-900">Karthik Reddy</p><p class="text-slate-500">Goat · Warangal</p></div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 font-bold">Active</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="glass-card p-5">
+            <p class="label-caps text-emerald-700 mb-3">Trending Topics</p>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <a href="/community?category=Disease" class="px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-800 font-semibold hover:bg-emerald-100 transition">#DiseasePrevention</a>
+              <a href="/community?category=Feed" class="px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-800 font-semibold hover:bg-emerald-100 transition">#MonsoonFeed</a>
+              <a href="/community?category=Breeding" class="px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-800 font-semibold hover:bg-emerald-100 transition">#Breeding</a>
+              <a href="/community?category=All" class="px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-800 font-semibold hover:bg-emerald-100 transition">#BioSecurity</a>
+            </div>
+          </div>
+        </aside>
+      </div>
     </main>
 
-    <!-- Canonical footer -->
-    <footer class="bg-slate-950 mt-16">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-4 gap-8">
-            <div>
-                <p class="text-xl font-extrabold text-white">🐄 JeevBandhu</p>
-                <p class="text-slate-400 text-sm mt-3">Bio-safe livestock health management for Indian farmers. Smart forecasting for healthy livestock. 🌱</p>
-            </div>
-            <div>
-                <p class="label-caps text-emerald-400 mb-3">Platform</p>
-                <ul class="space-y-2 text-sm text-slate-300">
-                    <li><a href="/dashboard" class="hover:text-emerald-400 transition">Dashboard</a></li>
-                    <li><a href="/marketplace" class="hover:text-emerald-400 transition">Marketplace</a></li>
-                    <li><a href="/community" class="hover:text-emerald-400 transition">Community</a></li>
-                </ul>
-            </div>
-            <div>
-                <p class="label-caps text-emerald-400 mb-3">Resources</p>
-                <ul class="space-y-2 text-sm text-slate-300">
-                    <li><a href="/guide/medicine-guide" class="hover:text-emerald-400 transition">Medicine Guide</a></li>
-                    <li><a href="/ai-assistant" class="hover:text-emerald-400 transition">AI Assistant</a></li>
-                    <li><a href="/compliance" class="hover:text-emerald-400 transition">Biosecurity</a></li>
-                </ul>
-            </div>
-            <div>
-                <p class="label-caps text-emerald-400 mb-3">Trust</p>
-                <p class="text-sm text-slate-300">Every product verified bio-safe with full withdrawal-period compliance.</p>
-            </div>
-        </div>
-        <div class="border-t border-white/10">
-            <p class="text-center text-slate-500 text-sm py-5">© 2024 JeevBandhu — Ensuring Bio-Safe Livestock Products</p>
-        </div>
-    </footer>
+    <%- include('../partials/footer') %>
+  </div>
 
-    <script>
-        // Composer helpers (composer is now inline; these keep older entry points working)
-        function openNewPostModal() {
-            const composer = document.getElementById('newPostModal');
-            composer.classList.remove('hidden');
-            composer.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            document.getElementById('postContent').focus();
-        }
-
-        function closeNewPostModal() {
-            document.getElementById('newPostForm').reset();
-        }
-
-        // Handle new post creation
-        document.getElementById('newPostForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-
-            const title = document.getElementById('postTitle').value.trim();
-            const content = document.getElementById('postContent').value.trim();
-            const category = document.getElementById('postCategory').value;
-
-            if (!content) {
-                alert('❌ Please write something before posting');
-                return;
-            }
-
-            try {
-                const response = await fetch('/api/community/post', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ title, content, category })
-                });
-
-                const result = await response.json();
-
-                if (result.success) {
-                    alert('✅ Post created successfully!');
-                    window.location.reload();
-                } else {
-                    alert(`❌ ${result.error}`);
-                }
-            } catch (error) {
-                alert('❌ Failed to create post. Please try again.');
-            }
+  <script>
+    // Composer category pills
+    document.querySelectorAll('.comp-cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('postCategory').value = btn.dataset.cat;
+        document.querySelectorAll('.comp-cat-btn').forEach(b => {
+          b.className = 'comp-cat-btn px-3 py-1.5 rounded-full text-xs font-bold transition bg-emerald-50 text-emerald-800 hover:bg-emerald-100';
         });
+        btn.className = 'comp-cat-btn px-3 py-1.5 rounded-full text-xs font-bold transition bg-emerald-600 text-white shadow-sm';
+      });
+    });
 
-        // Auto-grow the composer textarea
-        const composerTextarea = document.getElementById('postContent');
-        composerTextarea.addEventListener('input', () => {
-            composerTextarea.style.height = 'auto';
-            composerTextarea.style.height = composerTextarea.scrollHeight + 'px';
+    document.getElementById('newPostForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = document.getElementById('postTitle').value.trim();
+      const content = document.getElementById('postContent').value.trim();
+      const category = document.getElementById('postCategory').value;
+      if (!content) {
+        showToast({ title: 'Message Required', message: 'Please write something before publishing.', type: 'warning' });
+        return;
+      }
+      try {
+        const res = await fetch('/api/community/post', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title, content, category })
         });
+        const result = await res.json();
+        if (result.success) {
+          showToast({ title: 'Post Published', message: 'Your discussion is now live in the forum.', type: 'success' });
+          setTimeout(() => location.reload(), 800);
+        } else showToast(result.error || 'Failed to publish', 'error');
+      } catch { showToast('Network error publishing post', 'error'); }
+    });
 
-        // Toggle like on post
-        async function toggleLike(postId) {
-            try {
-                const response = await fetch(`/api/community/post/${postId}/like`, {
-                    method: 'POST'
-                });
+    async function toggleLike(postId) {
+      try {
+        const res = await fetch(`/api/community/post/${postId}/like`, { method: 'POST' });
+        const result = await res.json();
+        if (result.success) {
+          const el = document.getElementById(`like-count-${postId}`);
+          const btn = document.getElementById(`like-btn-${postId}`);
+          const count = parseInt(el.textContent, 10) || 0;
+          el.textContent = result.liked ? count + 1 : Math.max(0, count - 1);
+          if (btn) {
+            btn.className = result.liked
+              ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold transition'
+              : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50/70 hover:bg-emerald-100 text-emerald-800 text-xs font-bold transition';
+          }
+        } else showToast(result.error || 'Action failed', 'error');
+      } catch { showToast('Network error', 'error'); }
+    }
 
-                const result = await response.json();
+    function showReplies(postId) {
+      document.getElementById(`replies-${postId}`)?.classList.toggle('hidden');
+    }
 
-                if (result.success) {
-                    // Update like count
-                    const countElement = document.getElementById(`like-count-${postId}`);
-                    const currentCount = parseInt(countElement.textContent);
-                    countElement.textContent = result.liked ? currentCount + 1 : currentCount - 1;
-                } else {
-                    alert(`❌ ${result.error}`);
-                }
-            } catch (error) {
-                alert('❌ Failed to like post. Please try again.');
-            }
-        }
-
-        // Show/hide replies
-        function showReplies(postId) {
-            const repliesDiv = document.getElementById(`replies-${postId}`);
-            repliesDiv.classList.toggle('hidden');
-        }
-
-        // Add reply to post
-        async function addReply(postId) {
-            const input = document.getElementById(`reply-input-${postId}`);
-            const content = input.value.trim();
-
-            if (!content) {
-                alert('❌ Please write a reply');
-                return;
-            }
-
-            try {
-                const response = await fetch(`/api/community/post/${postId}/reply`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ content })
-                });
-
-                const result = await response.json();
-
-                if (result.success) {
-                    alert('✅ Reply added successfully!');
-                    window.location.reload();
-                } else {
-                    alert(`❌ ${result.error}`);
-                }
-            } catch (error) {
-                alert('❌ Failed to add reply. Please try again.');
-            }
-        }
-
-        // Delete post
-        async function deletePost(postId) {
-            if (!confirm('Are you sure you want to delete this post?')) {
-                return;
-            }
-
-            try {
-                const response = await fetch(`/api/community/post/${postId}`, {
-                    method: 'DELETE'
-                });
-
-                const result = await response.json();
-
-                if (result.success) {
-                    alert('✅ Post deleted successfully!');
-                    window.location.reload();
-                } else {
-                    alert(`❌ ${result.error}`);
-                }
-            } catch (error) {
-                alert('❌ Failed to delete post. Please try again.');
-            }
-        }
-
-        // Search functionality
-        let searchTimeout;
-        document.getElementById('searchInput').addEventListener('input', (e) => {
-            clearTimeout(searchTimeout);
-            searchTimeout = setTimeout(() => {
-                const search = e.target.value;
-                window.location.href = `/community?search=${encodeURIComponent(search)}`;
-            }, 500);
+    async function addReply(postId) {
+      const input = document.getElementById(`reply-input-${postId}`);
+      const content = input.value.trim();
+      if (!content) { showToast('Write a reply first', 'warning'); return; }
+      try {
+        const res = await fetch(`/api/community/post/${postId}/reply`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ content })
         });
+        const result = await res.json();
+        if (result.success) {
+          showToast({ title: 'Reply Posted', message: 'Your reply was added to the thread.', type: 'success' });
+          setTimeout(() => location.reload(), 700);
+        } else showToast(result.error || 'Reply failed', 'error');
+      } catch { showToast('Network error', 'error'); }
+    }
 
-        // Mobile menu toggle
-        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
-        const mobileMenu = document.getElementById('mobileMenu');
-        if (mobileMenuBtn && mobileMenu) {
-            mobileMenuBtn.addEventListener('click', (e) => { e.stopPropagation(); mobileMenu.classList.toggle('hidden'); mobileMenu.classList.toggle('active'); mobileMenuBtn.classList.toggle('active'); });
-            document.addEventListener('click', (e) => { if (!mobileMenu.contains(e.target) && !mobileMenuBtn.contains(e.target)) { mobileMenu.classList.add('hidden'); mobileMenu.classList.remove('active'); mobileMenuBtn.classList.remove('active'); } });
+    function deletePost(postId) {
+      showConfirmModal({
+        title: 'Delete Discussion?',
+        message: 'This permanently removes your forum post and its replies.',
+        confirmText: 'Delete Post',
+        variant: 'danger',
+        onConfirm: async () => {
+          try {
+            const res = await fetch(`/api/community/post/${postId}`, { method: 'DELETE' });
+            const result = await res.json();
+            if (result.success) {
+              showToast({ title: 'Post Deleted', message: 'Your post was removed.', type: 'success' });
+              setTimeout(() => location.reload(), 650);
+            } else showToast(result.error || 'Delete failed', 'error');
+          } catch { showToast('Network error', 'error'); }
         }
+      });
+    }
 
-        // Scroll reveal
-        const revealObserver = new IntersectionObserver((entries) => {
-            entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); revealObserver.unobserve(e.target); } });
-        }, { threshold: 0.12 });
-        document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
-    </script>
+    let searchTimer;
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        window.location.href = `/community?search=${encodeURIComponent(e.target.value)}`;
+      }, 500);
+    });
+  </script>
 </body>
 
 </html>

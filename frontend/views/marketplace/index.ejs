@@ -1,523 +1,356 @@
-<!DOCTYPE html>
-<html lang="en">
+<%- include('../partials/head', { pageTitle: 'Bio-Safe Marketplace - JeevBandhu' }) %>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Marketplace - JeevBandhu</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/output.css">
-</head>
+<body class="bg-soft-sage min-h-screen font-sans">
+  <% if (user.role === 'farmer') { %>
+    <%- include('../partials/farmer-sidebar', { activePage: 'marketplace' }) %>
+  <% } else { %>
+    <%- include('../partials/buyer-sidebar', { activePage: 'marketplace' }) %>
+  <% } %>
+  <%- include('../partials/toast') %>
 
-<body class="bg-surface-light min-h-screen font-sans">
-    <!-- Navigation -->
-    <nav class="nav-glass sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-16">
-                <a href="/marketplace" class="flex items-center gap-2 text-xl font-extrabold gradient-text">
-                    <span class="text-2xl">🐄</span> JeevBandhu
-                </a>
-                <div class="hidden lg:flex items-center gap-6">
-                    <a href="/marketplace" class="nav-link active">Marketplace</a>
-                    <% if (user.role==='buyer' ) { %>
-                        <a href="/orders/my-orders" class="nav-link">My Orders</a>
-                        <% } %>
-                    <% if (user.role==='farmer' ) { %>
-                        <a href="/dashboard" class="nav-link">Dashboard</a>
-                        <div class="relative group">
-                            <button class="nav-link inline-flex items-center gap-1">Farm
-                                <svg class="w-3.5 h-3.5 transition-transform group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                            </button>
-                            <div class="absolute left-0 top-full pt-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
-                                <div class="w-56 bg-white rounded-2xl shadow-xl border border-emerald-100 py-2 overflow-hidden">
-                                    <a href="/animals/add" class="block px-4 py-2.5 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-700">➕ Add Animal</a>
-                                    <a href="/dashboard" class="block px-4 py-2.5 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-700">📊 My Animals</a>
-                                    <a href="/ai-assistant" class="block px-4 py-2.5 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-700">🩺 AI Diagnosis</a>
-                                    <a href="/guide/medicine-guide" class="block px-4 py-2.5 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-700">💊 Medicine Guide</a>
-                                    <a href="/compliance" class="block px-4 py-2.5 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-700">✅ Biosecurity</a>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="relative group">
-                            <button class="nav-link inline-flex items-center gap-1">Commerce
-                                <svg class="w-3.5 h-3.5 transition-transform group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                            </button>
-                            <div class="absolute left-0 top-full pt-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
-                                <div class="w-56 bg-white rounded-2xl shadow-xl border border-emerald-100 py-2 overflow-hidden">
-                                    <a href="/marketplace" class="block px-4 py-2.5 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-700">🛒 Browse Marketplace</a>
-                                    <a href="/list-product" class="block px-4 py-2.5 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-700">➕ List Product</a>
-                                    <a href="/my-products" class="block px-4 py-2.5 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-700">📦 My Products</a>
-                                    <a href="/orders/sales" class="block px-4 py-2.5 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-700">💰 Sales</a>
-                                </div>
-                            </div>
-                        </div>
-                        <a href="/community" class="nav-link">Community</a>
-                        <% } %>
-                    <span class="px-3 py-1.5 bg-emerald-50 text-emerald-800 rounded-full text-sm font-semibold">Hi, <%= user.name %></span>
-                    <form action="/logout" method="POST" class="inline">
-                        <button type="submit" class="text-red-600 hover:text-red-700 font-medium transition">Logout</button>
-                    </form>
-                </div>
-                <!-- Mobile hamburger -->
-                <button id="mobileMenuBtn" class="lg:hidden flex flex-col justify-center items-center w-10 h-10 hamburger z-50 relative" aria-label="Menu">
-                    <span class="block w-6 h-0.5 bg-gray-700 mb-1"></span>
-                    <span class="block w-6 h-0.5 bg-gray-700 mb-1"></span>
-                    <span class="block w-6 h-0.5 bg-gray-700"></span>
-                </button>
-            </div>
+  <div class="lg:ml-64 min-h-screen flex flex-col">
+    <main class="flex-1 w-full px-5 sm:px-8 lg:px-10 py-6 lg:py-8">
+
+      <!-- Marketplace Hero Banner -->
+      <div class="relative overflow-hidden rounded-3xl bg-hero-dark p-6 sm:p-9 mb-7 text-white shadow-lg">
+        <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-emerald-300/15 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="relative flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div>
+            <span class="badge-biosafe mb-3">✓ 100% Withdrawal-Verified</span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Bio-Safe Livestock Marketplace</h1>
+            <p class="text-sm text-emerald-100/90 mt-1.5 max-w-2xl">
+              Direct farm-to-table procurement. Every batch is cryptographically gated against active medication withdrawal periods.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 shrink-0">
+            <% if (user.role === 'buyer') { %>
+              <a href="/orders/my-orders" class="btn-gold">Track My Orders</a>
+            <% } else { %>
+              <a href="/list-product" class="btn-gold">+ List Produce</a>
+            <% } %>
+          </div>
         </div>
-        <div id="mobileMenu" class="mobile-menu hidden fixed top-0 right-0 h-full w-72 bg-white shadow-2xl z-40 lg:hidden overflow-y-auto">
-            <div class="flex flex-col p-6 pt-20 space-y-1">
-                <a href="/marketplace" class="text-emerald-700 font-semibold py-2.5 border-b border-gray-100">🛒 Marketplace</a>
-                <% if (user.role==='buyer' ) { %>
-                    <a href="/orders/my-orders" class="text-gray-700 hover:text-emerald-600 font-medium py-2.5 border-b border-gray-100">📦 My Orders</a>
+      </div>
+
+      <!-- Search & Filter Bar -->
+      <div class="glass-card p-4 sm:p-5 mb-6 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="relative">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+            <input type="text" id="searchInput" placeholder="Search milk, ghee, eggs..." class="input-modern pl-10 py-2.5 text-xs">
+          </div>
+          <input type="number" id="priceFilter" placeholder="Max price (₹)..." class="input-modern py-2.5 text-xs">
+          <input type="number" id="quantityFilter" placeholder="Min stock available..." class="input-modern py-2.5 text-xs">
+          <button type="button" onclick="clearFilters()" class="btn-ghost py-2.5 text-xs">Reset Filters</button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div class="flex flex-wrap gap-1.5" id="categoryChips">
+            <% ['All', 'Milk', 'Ghee', 'Paneer', 'Cheese', 'Butter', 'Yogurt', 'Eggs', 'Meat', 'Wool'].forEach(cat => { %>
+              <button type="button" data-cat="<%= cat.toLowerCase() %>"
+                class="cat-chip px-3.5 py-1.5 rounded-full text-xs font-bold transition <%= cat === 'All' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100' %>">
+                <%= cat %>
+              </button>
+            <% }) %>
+          </div>
+          <p class="text-xs font-semibold text-slate-500">
+            Showing <span id="visibleCount" class="font-extrabold text-emerald-700"><%= products.length %></span> of <%= products.length %> verified items
+          </p>
+        </div>
+      </div>
+
+      <!-- Product Grid -->
+      <% if (products.length === 0) { %>
+        <div class="glass-card text-center py-16 px-6">
+          <h2 class="text-xl font-extrabold text-slate-900 mb-1">No verified products available yet</h2>
+          <p class="text-sm text-slate-500">Check back shortly as farmers publish fresh bio-safe batches.</p>
+        </div>
+      <% } else { %>
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-5" id="marketplaceGrid">
+          <% products.forEach(product => {
+            const hasQuantitySystem = product.pricePerUnit !== undefined && product.totalQuantity !== undefined;
+            const availableQty = hasQuantitySystem ? Math.max(0, product.totalQuantity - (product.quantitySold || 0)) : (product.quantity || 0);
+            const pct = hasQuantitySystem && product.totalQuantity > 0 ? Math.min(100, Math.round((availableQty / product.totalQuantity) * 100)) : 100;
+            const unitPrice = product.pricePerUnit || product.price || 0;
+            const minQty = product.minOrderQuantity || 1;
+            const _pt = product.productType.toLowerCase();
+            const _emoji = _pt.includes('milk') ? '🥛' : _pt.includes('egg') ? '🥚' : _pt.includes('wool') ? '🧶' : _pt.includes('meat') ? '🍖' : (_pt.includes('ghee') || _pt.includes('butter')) ? '🧈' : (_pt.includes('cheese') || _pt.includes('paneer')) ? '🧀' : _pt.includes('yogurt') ? '🥣' : '🌾';
+          %>
+            <div class="card-premium product-card flex flex-col justify-between p-0 overflow-hidden"
+              data-product-type="<%= _pt %>"
+              data-price="<%= unitPrice %>"
+              data-quantity="<%= availableQty %>">
+
+              <div>
+                <!-- Lighter Forest-Emerald Card Banner -->
+                <div class="relative h-24 bg-gradient-to-br from-emerald-700 via-emerald-800 to-emerald-900 px-5 py-4 flex items-start justify-between">
+                  <span class="badge-biosafe text-[10px]">✓ BioSafe</span>
+                  <div class="flex items-center gap-2">
+                    <% if (availableQty <= 0) { %>
+                      <span class="px-2.5 py-0.5 rounded-full bg-red-500/90 text-white text-[10px] font-bold">Sold Out</span>
+                    <% } else if (pct < 25) { %>
+                      <span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-bold">Low Stock</span>
                     <% } %>
-                <% if (user.role==='farmer' ) { %>
-                    <a href="/dashboard" class="text-gray-700 hover:text-emerald-600 font-medium py-2.5 border-b border-gray-100">🏠 Dashboard</a>
-                    <a href="/animals/add" class="text-gray-700 hover:text-emerald-600 font-medium py-2.5 border-b border-gray-100">➕ Add Animal</a>
-                    <a href="/ai-assistant" class="text-gray-700 hover:text-emerald-600 font-medium py-2.5 border-b border-gray-100">🩺 AI Diagnosis</a>
-                    <a href="/guide/medicine-guide" class="text-gray-700 hover:text-emerald-600 font-medium py-2.5 border-b border-gray-100">💊 Medicine Guide</a>
-                    <a href="/compliance" class="text-gray-700 hover:text-emerald-600 font-medium py-2.5 border-b border-gray-100">✅ Biosecurity</a>
-                    <a href="/list-product" class="text-gray-700 hover:text-emerald-600 font-medium py-2.5 border-b border-gray-100">📦 List Product</a>
-                    <a href="/my-products" class="text-gray-700 hover:text-emerald-600 font-medium py-2.5 border-b border-gray-100">📦 My Products</a>
-                    <a href="/orders/sales" class="text-gray-700 hover:text-emerald-600 font-medium py-2.5 border-b border-gray-100">💰 Sales</a>
-                    <a href="/community" class="text-gray-700 hover:text-emerald-600 font-medium py-2.5 border-b border-gray-100">👥 Community</a>
-                    <% } %>
-                <span class="text-emerald-800 font-semibold px-3 py-2 bg-emerald-50 rounded-full text-center mt-2">Hi, <%= user.name %></span>
-                <form action="/logout" method="POST"><button type="submit" class="w-full text-left text-red-600 hover:text-red-700 font-medium py-2.5">Logout</button></form>
-            </div>
-        </div>
-    </nav>
-
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <!-- Hero Banner -->
-        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-800 via-emerald-700 to-emerald-600 p-8 md:p-10 mb-8 text-white shadow-glow-emerald animate-fade-in">
-            <div class="absolute -right-8 -bottom-10 opacity-10 pointer-events-none">
-                <svg class="w-56 h-56" fill="currentColor" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
-            </div>
-            <div class="relative flex flex-col md:flex-row md:items-center gap-6">
-                <div class="flex-shrink-0 w-16 h-16 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center">
-                    <svg class="w-9 h-9 text-emerald-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
-                    </svg>
+                    <span class="text-3xl drop-shadow" aria-hidden="true"><%= _emoji %></span>
+                  </div>
                 </div>
-                <div>
-                    <h1 class="display-title text-white mb-2">Verified Bio-Safe Products Only</h1>
-                    <p class="text-emerald-100 max-w-2xl">All products are verified antibiotic-free with complete medical transparency and full withdrawal-period compliance.</p>
-                    <div class="mt-4"><span class="badge-biosafe">✓ Bio-Safe Certified Marketplace</span></div>
-                </div>
-            </div>
-        </div>
 
-        <div class="flex flex-col lg:flex-row gap-8 items-start">
-            <!-- Filter Sidebar -->
-            <aside class="w-full lg:w-64 lg:flex-shrink-0 lg:sticky lg:top-24">
-                <button id="filterToggleBtn" class="lg:hidden w-full flex items-center justify-between px-5 py-3 mb-3 bg-white rounded-2xl shadow-sm border border-emerald-100 font-semibold text-gray-800" aria-expanded="false">
-                    <span class="inline-flex items-center gap-2">
-                        <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
-                        Search &amp; Filters
-                    </span>
-                    <svg id="filterToggleChevron" class="w-4 h-4 text-gray-500 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-                </button>
-                <div id="filterPanel" class="hidden lg:block card-premium">
-                    <h2 class="hidden lg:flex items-center gap-2 text-lg font-bold text-gray-900 mb-5">
-                        <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
-                        Search &amp; Filters
-                    </h2>
-
-                    <div class="space-y-5">
-                        <!-- Search Bar -->
-                        <div>
-                            <label class="label-caps text-gray-500 block mb-2">Search</label>
-                            <input type="text" id="searchInput" placeholder="Search by product type..."
-                                class="input-field w-full">
-                        </div>
-
-                        <!-- Price Range -->
-                        <div>
-                            <label class="label-caps text-gray-500 block mb-2">Max Price (₹)</label>
-                            <input type="number" id="priceFilter" placeholder="Max price..."
-                                class="input-field w-full">
-                        </div>
-
-                        <!-- Min Quantity Available -->
-                        <div>
-                            <label class="label-caps text-gray-500 block mb-2">Min Available Quantity</label>
-                            <input type="number" id="quantityFilter" placeholder="Min quantity..."
-                                class="input-field w-full">
-                        </div>
-
-                        <!-- Clear Filters Button -->
-                        <button onclick="clearFilters()" class="btn-secondary w-full">
-                            Clear Filters
-                        </button>
+                <div class="p-5">
+                  <div class="flex items-start justify-between gap-2 mb-3">
+                    <div>
+                      <h3 class="text-xl font-extrabold text-slate-900"><%= product.productType %></h3>
+                      <% if (product.seller && product.seller.name) { %>
+                        <p class="text-xs text-slate-500 mt-0.5">Farm by <strong class="text-slate-700"><%= product.seller.name %></strong></p>
+                      <% } %>
                     </div>
-                </div>
-            </aside>
-
-            <!-- Products -->
-            <section class="flex-1 w-full min-w-0">
-                <% if (products.length===0) { %>
-                    <div class="card-premium text-center py-16 reveal">
-                        <div class="mx-auto mb-6 w-20 h-20 rounded-3xl bg-emerald-50 flex items-center justify-center">
-                            <svg class="w-10 h-10 text-emerald-500" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-                        </div>
-                        <h2 class="text-2xl font-bold text-gray-900 mb-2">No products available yet</h2>
-                        <p class="text-gray-600">Check back soon for verified livestock products</p>
+                    <div class="text-right">
+                      <p class="text-xl font-extrabold text-emerald-700">₹<%= unitPrice.toFixed(2) %></p>
+                      <p class="text-[11px] text-slate-500">/ <%= product.unit %></p>
                     </div>
-                    <% } else { %>
-                        <div class="mb-6 flex items-center justify-between" id="productCount">
-                            <p class="text-gray-600">Showing <span id="visibleCount" class="font-bold text-emerald-700">
-                                    <%= products.length %>
-                                </span> of <%= products.length %> verified product<%= products.length !==1 ? 's' : '' %>
-                            </p>
-                        </div>
+                  </div>
 
-                        <!-- Product Grid -->
-                        <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
-                            <% products.forEach(product=> { %>
-                                <% // Backwards compatibility: handle old products without quantity fields const
-                                    hasQuantitySystem=product.pricePerUnit !==undefined && product.totalQuantity !==undefined;
-                                    const availableQty=hasQuantitySystem ? (product.totalQuantity - (product.quantitySold || 0))
-                                    : (product.quantity || 0); %>
-                                <% const _pt = product.productType.toLowerCase();
-                                   const _emoji = _pt.includes('milk') ? '🥛' : _pt.includes('egg') ? '🥚' : _pt.includes('honey') ? '🍯' : _pt.includes('wool') ? '🧶' : _pt.includes('meat') || _pt.includes('chicken') || _pt.includes('mutton') ? '🍖' : _pt.includes('ghee') || _pt.includes('butter') ? '🧈' : _pt.includes('cheese') || _pt.includes('paneer') ? '🧀' : _pt.includes('curd') || _pt.includes('yogurt') || _pt.includes('dahi') ? '🥣' : '🌾'; %>
-                                    <div class="card-premium product-card reveal group hover:-translate-y-1 hover:shadow-glow-emerald transition-all duration-300"
-                                        data-product-type="<%= product.productType.toLowerCase() %>"
-                                        data-price="<%= product.pricePerUnit || product.price || 0 %>"
-                                        data-quantity="<%= availableQty %>">
-                                        <!-- Gradient image placeholder -->
-                                        <div class="relative h-28 -mx-6 -mt-6 mb-5 rounded-t-2xl overflow-hidden bg-gradient-to-br from-emerald-700 via-emerald-800 to-slate-900">
-                                            <span class="absolute -right-2 -bottom-4 text-7xl opacity-25 select-none group-hover:scale-110 transition-transform duration-500"><%= _emoji %></span>
-                                            <span class="absolute left-4 top-4 badge-biosafe">✓ Bio-Safe Verified</span>
-                                        </div>
+                  <!-- Stock Bar -->
+                  <div class="mb-4">
+                    <div class="flex justify-between text-xs text-slate-600 mb-1">
+                      <span>Available Stock</span>
+                      <span class="font-bold <%= availableQty <= 0 ? 'text-red-600' : pct < 25 ? 'text-amber-600' : 'text-slate-900' %>">
+                        <%= availableQty.toFixed(1) %> <%= product.unit %>
+                      </span>
+                    </div>
+                    <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                      <div class="h-full rounded-full <%= availableQty <= 0 ? 'bg-red-500' : pct < 25 ? 'bg-amber-500' : 'bg-emerald-500' %>" style="width: <%= pct %>%"></div>
+                    </div>
+                  </div>
 
-                                        <div class="flex justify-between items-start mb-4">
-                                            <h3 class="text-2xl font-bold text-gray-900">
-                                                <%= product.productType %>
-                                            </h3>
-                                            <span class="text-3xl" aria-hidden="true"><%= _emoji %></span>
-                                        </div>
+                  <!-- Source Animal Traceability -->
+                  <% if (product.animal) { %>
+                    <div class="p-3.5 rounded-xl bg-emerald-50/75 border border-emerald-100 mb-3 text-xs">
+                      <div class="flex items-center justify-between mb-1">
+                        <span class="font-extrabold text-emerald-950">Tag: <%= product.animal.tagId %></span>
+                        <span class="font-bold text-emerald-700">Health <%= product.animal.healthScore %>/100</span>
+                      </div>
+                      <p class="text-slate-600"><%= product.animal.species %><%= product.animal.breed ? ' • ' + product.animal.breed : '' %></p>
+                    </div>
+                  <% } %>
 
-                                        <!-- Pricing Info -->
-                                        <% if (hasQuantitySystem) { %>
-                                            <!-- New quantity-based system -->
-                                            <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 mb-4">
-                                                <div class="flex justify-between items-center mb-2">
-                                                    <span class="text-gray-700 text-sm">Price per <%= product.unit.slice(0, -1)
-                                                            %></span>
-                                                    <span class="text-2xl font-extrabold text-gray-900">₹<%=
-                                                            product.pricePerUnit.toFixed(2) %></span>
-                                                </div>
-                                                <div class="flex justify-between items-center text-sm">
-                                                    <span class="text-gray-600">Available:</span>
-                                                    <span
-                                                        class="font-semibold <%= availableQty < product.totalQuantity * 0.2 ? 'text-red-600' : 'text-gray-900' %>">
-                                                        <%= availableQty.toFixed(1) %> / <%= product.totalQuantity %>
-                                                                <%= product.unit %>
-                                                    </span>
-                                                </div>
-                                                <% if (product.minOrderQuantity && product.minOrderQuantity> 1) { %>
-                                                    <div class="text-xs text-gray-600 mt-1">Min order: <%=
-                                                            product.minOrderQuantity %>
-                                                            <%= product.unit %>
-                                                    </div>
-                                                    <% } %>
-                                            </div>
-                                            <% } else { %>
-                                                <!-- Old fixed-price system (backwards compatibility) -->
-                                                <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 mb-4">
-                                                    <div class="flex justify-between items-center">
-                                                        <span class="text-gray-700 text-sm">Price</span>
-                                                        <span class="text-2xl font-extrabold text-gray-900">₹<%= (product.price ||
-                                                                0).toFixed(2) %></span>
-                                                    </div>
-                                                    <% if (product.quantity) { %>
-                                                        <div class="text-sm text-gray-600 mt-1">Quantity: <%= product.quantity
-                                                                %>
-                                                                <%= product.unit %>
-                                                        </div>
-                                                        <% } %>
-                                                </div>
-                                                <% } %>
-                                        <!-- Order Section (Buyers Only) -->
-                                        <% if (user.role==='buyer' ) { %>
-                                            <div class="mb-4 p-4 bg-slate-50 border border-slate-200 rounded-2xl">
-                                                <label class="block text-sm font-medium text-gray-700 mb-2">Quantity
-                                                    to
-                                                    order:</label>
-                                                <div class="flex items-center space-x-2">
-                                                    <input type="number" id="qty-<%= product._id %>"
-                                                        min="<%= product.minOrderQuantity %>"
-                                                        max="<%= availableQty %>" step="0.1"
-                                                        value="<%= product.minOrderQuantity %>"
-                                                        class="input-field flex-1"
-                                                        oninput="updateTotal('<%= product._id %>', <%= product.pricePerUnit %>, '<%= product.unit %>')">
-                                                    <span class="text-gray-600">
-                                                        <%= product.unit %>
-                                                    </span>
-                                                </div>
-                                                <div class="mt-2 text-center">
-                                                    <span class="text-sm text-gray-600">Total: </span>
-                                                    <span id="total-<%= product._id %>"
-                                                        class="text-lg font-bold text-emerald-600">
-                                                        ₹<%= (product.minOrderQuantity *
-                                                            product.pricePerUnit).toFixed(2) %>
-                                                    </span>
-                                                </div>
-                                            </div>
+                  <% if (product.description) { %>
+                    <p class="text-xs text-slate-600 line-clamp-2"><%= product.description %></p>
+                  <% } %>
+                </div>
+              </div>
 
-                                            <!-- Delivery Address -->
-                                            <div class="mb-4 p-4 bg-amber-50 border border-amber-200 rounded-2xl">
-                                                <label class="block text-sm font-medium text-gray-700 mb-2">📍
-                                                    Delivery Address *</label>
-                                                <textarea id="address-<%= product._id %>" rows="3"
-                                                    placeholder="Enter your complete delivery address..."
-                                                    class="input-field w-full resize-none"
-                                                    required></textarea>
-                                                <p class="text-xs text-gray-600 mt-1">Estimated delivery: 5 business
-                                                    days</p>
-                                            </div>
-
-                                            <!-- Payment Method -->
-                                            <div class="mb-4 p-4 bg-emerald-50/60 border border-emerald-200 rounded-2xl">
-                                                <label class="block text-sm font-medium text-gray-700 mb-2">💳
-                                                    Payment Method</label>
-                                                <select id="payment-<%= product._id %>"
-                                                    class="input-field w-full">
-                                                    <option value="Cash on Delivery">Cash on Delivery</option>
-                                                    <option value="UPI">UPI</option>
-                                                    <option value="Bank Transfer">Bank Transfer</option>
-                                                    <option value="Card Payment">Card Payment</option>
-                                                </select>
-                                            </div>
-                                            <% } %>
-
-                                        <!-- Source Animal Info -->
-                                        <% if (product.animal) { %>
-                                            <div
-                                                class="bg-green-50 border border-green-200 rounded-2xl p-3 mb-4">
-                                                <div class="flex items-center gap-2 mb-1">
-                                                    <span class="w-8 h-8 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
-                                                        <%= product.animal.tagId.toString().slice(0, 2).toUpperCase() %>
-                                                    </span>
-                                                    <div>
-                                                        <div class="text-xs text-gray-600">🐮 Source Animal</div>
-                                                        <div class="font-semibold text-gray-900">
-                                                            <%= product.animal.tagId %>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div class="text-sm text-gray-600">
-                                                    <%= product.animal.species %>
-                                                        <%= product.animal.breed ? '- ' +
-                                                            product.animal.breed : '' %>
-                                                </div>
-                                                <div class="mt-2">
-                                                    <div class="text-xs text-gray-600 mb-1">Health Score
-                                                    </div>
-                                                    <div class="flex items-center space-x-2">
-                                                        <div class="flex-1 bg-gray-200 rounded-full h-2">
-                                                            <div class="h-2 rounded-full bg-health-good"
-                                                                style="width: <%= product.animal.healthScore %>%">
-                                                            </div>
-                                                        </div>
-                                                        <span
-                                                            class="text-sm font-semibold text-emerald-600">
-                                                            <%= product.animal.healthScore %>
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <% } %>
-
-                                        <% if (product.description) { %>
-                                            <p class="text-gray-600 text-sm mb-4">
-                                                <%= product.description %>
-                                            </p>
-                                            <% } %>
-
-                                        <!-- Actions -->
-                                        <% if (user.role==='buyer' ) { %>
-                                            <button
-                                                onclick="placeOrder('<%= product._id %>')"
-                                                class="btn-primary w-full">
-                                                Order 🛒
-                                            </button>
-                                            <% } %>
-
-                                        <div
-                                            class="mt-3 text-xs text-gray-500 text-center">
-                                            Listed <%= new
-                                                Date(product.createdAt).toLocaleDateString('en-IN')
-                                                %>
-                                        </div>
-                                    </div>
-                                    <% }) %>
-                        </div>
-                        <% } %>
-            </section>
+              <!-- Footer Action -->
+              <div class="px-5 pb-5 pt-2">
+                <% if (user.role === 'buyer') { %>
+                  <button type="button"
+                    onclick="openOrderModal('<%= product._id %>', '<%= product.productType %>', <%= unitPrice %>, '<%= product.unit %>', <%= minQty %>, <%= availableQty %>)"
+                    class="btn-primary w-full py-2.5"
+                    <%= availableQty <= 0 ? 'disabled' : '' %>>
+                    <%= availableQty <= 0 ? 'Out of Stock' : 'Order Verified Batch' %>
+                  </button>
+                <% } else { %>
+                  <div class="text-center text-[11px] font-semibold text-slate-400 pt-2 border-t border-slate-100">
+                    Listed <%= new Date(product.createdAt).toLocaleDateString('en-IN') %>
+                  </div>
+                <% } %>
+              </div>
+            </div>
+          <% }) %>
         </div>
+      <% } %>
     </main>
 
-    <footer class="bg-slate-950 mt-16">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-4 gap-8">
-            <div>
-                <p class="text-xl font-extrabold text-white">🐄 JeevBandhu</p>
-                <p class="text-slate-400 text-sm mt-3">Bio-safe livestock health management for Indian farmers. Smart forecasting for healthy livestock. 🌱</p>
-            </div>
-            <div>
-                <p class="label-caps text-emerald-400 mb-3">Platform</p>
-                <ul class="space-y-2 text-sm text-slate-300">
-                    <li><a href="/dashboard" class="hover:text-emerald-400 transition">Dashboard</a></li>
-                    <li><a href="/marketplace" class="hover:text-emerald-400 transition">Marketplace</a></li>
-                    <li><a href="/community" class="hover:text-emerald-400 transition">Community</a></li>
-                </ul>
-            </div>
-            <div>
-                <p class="label-caps text-emerald-400 mb-3">Resources</p>
-                <ul class="space-y-2 text-sm text-slate-300">
-                    <li><a href="/guide/medicine-guide" class="hover:text-emerald-400 transition">Medicine Guide</a></li>
-                    <li><a href="/ai-assistant" class="hover:text-emerald-400 transition">AI Assistant</a></li>
-                    <li><a href="/compliance" class="hover:text-emerald-400 transition">Biosecurity</a></li>
-                </ul>
-            </div>
-            <div>
-                <p class="label-caps text-emerald-400 mb-3">Trust</p>
-                <p class="text-sm text-slate-300">Every product verified bio-safe with full withdrawal-period compliance.</p>
-            </div>
+    <%- include('../partials/footer') %>
+  </div>
+
+  <!-- Buyer Checkout Modal -->
+  <% if (user.role === 'buyer') { %>
+    <div id="orderModal" class="hidden fixed inset-0 bg-emerald-950/55 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 sm:p-7 animate-slide-up border border-emerald-100">
+        <div class="flex items-start justify-between gap-3 mb-5">
+          <div>
+            <span class="label-caps text-emerald-700">Bio-Safe Checkout</span>
+            <h2 id="modalProdTitle" class="text-xl font-extrabold text-slate-900 mt-0.5">Order Product</h2>
+            <p id="modalProdMeta" class="text-xs text-slate-500 mt-0.5"></p>
+          </div>
+          <button type="button" onclick="closeOrderModal()" class="text-slate-400 hover:text-slate-700 p-1">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
         </div>
-        <div class="border-t border-white/10">
-            <p class="text-center text-slate-500 text-sm py-5">© 2024 JeevBandhu — Ensuring Bio-Safe Livestock Products</p>
-        </div>
-    </footer>
 
-    <script>
-        function updateTotal(productId, pricePerUnit, unit) {
-            const qtyInput = document.getElementById(`qty-${productId}`);
-            const totalSpan = document.getElementById(`total-${productId}`);
-            const qty = parseFloat(qtyInput.value) || 0;
-            const total = qty * pricePerUnit;
-            totalSpan.textContent = `₹${total.toFixed(2)}`;
+        <form id="checkoutForm" class="space-y-4">
+          <input type="hidden" id="orderProductId">
+
+          <div>
+            <div class="flex justify-between items-center mb-1.5">
+              <label for="orderQuantity" class="text-xs font-bold uppercase tracking-wider text-slate-600">Quantity (<span id="orderUnitLabel">units</span>) *</label>
+              <span id="orderMaxHint" class="text-[11px] font-semibold text-slate-400"></span>
+            </div>
+            <input type="number" id="orderQuantity" step="0.1" required class="input-modern font-bold">
+          </div>
+
+          <div>
+            <label for="orderAddress" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Delivery Address *</label>
+            <textarea id="orderAddress" rows="2" required class="input-modern resize-none" placeholder="Flat/House no, Street, City, Pincode..."></textarea>
+          </div>
+
+          <!-- Visual Payment Method Pills -->
+          <div>
+            <span class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Payment Method</span>
+            <input type="hidden" id="orderPayment" value="Cash on Delivery">
+            <div class="grid grid-cols-2 gap-2" id="paymentMethodPills">
+              <% ['Cash on Delivery', 'UPI', 'Bank Transfer', 'Card Payment'].forEach((pm, idx) => { %>
+                <button type="button" data-pm="<%= pm %>"
+                  class="pm-pill px-3 py-2 rounded-xl border text-xs font-bold transition <%= idx === 0 ? 'border-emerald-600 bg-emerald-50 text-emerald-900 ring-2 ring-emerald-500/20' : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-300' %>">
+                  <%= pm %>
+                </button>
+              <% }) %>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-800">Total Payable</span>
+            <span id="orderTotalPreview" class="text-2xl font-extrabold text-emerald-700">₹0.00</span>
+          </div>
+
+          <div class="flex gap-3 pt-1">
+            <button type="button" onclick="closeOrderModal()" class="flex-1 btn-ghost">Cancel</button>
+            <button type="submit" id="confirmOrderBtn" class="flex-1 btn-primary">Place Order</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  <% } %>
+
+  <script>
+    let activeCategory = 'all';
+
+    function filterProducts() {
+      const searchTerm = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
+      const maxPrice = parseFloat(document.getElementById('priceFilter')?.value) || Infinity;
+      const minQty = parseFloat(document.getElementById('quantityFilter')?.value) || 0;
+
+      let visible = 0;
+      document.querySelectorAll('.product-card').forEach(card => {
+        const pt = card.dataset.productType || '';
+        const price = parseFloat(card.dataset.price) || 0;
+        const qty = parseFloat(card.dataset.quantity) || 0;
+
+        const matchCat = activeCategory === 'all' || pt.includes(activeCategory);
+        const matchSearch = !searchTerm || pt.includes(searchTerm);
+        const matchPrice = price <= maxPrice;
+        const matchQty = qty >= minQty;
+
+        const show = matchCat && matchSearch && matchPrice && matchQty;
+        card.style.display = show ? '' : 'none';
+        if (show) visible++;
+      });
+
+      const vc = document.getElementById('visibleCount');
+      if (vc) vc.textContent = visible;
+    }
+
+    function setCategoryChip(catLower) {
+      activeCategory = catLower;
+      document.querySelectorAll('.cat-chip').forEach(btn => {
+        const active = btn.dataset.cat === catLower;
+        btn.className = 'cat-chip px-3.5 py-1.5 rounded-full text-xs font-bold transition ' +
+          (active ? 'bg-emerald-600 text-white shadow-sm' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100');
+      });
+      filterProducts();
+    }
+
+    document.querySelectorAll('.cat-chip').forEach(btn => {
+      btn.addEventListener('click', () => setCategoryChip(btn.dataset.cat));
+    });
+
+    function clearFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('priceFilter').value = '';
+      document.getElementById('quantityFilter').value = '';
+      setCategoryChip('all');
+    }
+
+    document.getElementById('searchInput')?.addEventListener('input', filterProducts);
+    document.getElementById('priceFilter')?.addEventListener('input', filterProducts);
+    document.getElementById('quantityFilter')?.addEventListener('input', filterProducts);
+
+    (function () {
+      const cat = new URLSearchParams(window.location.search).get('category');
+      if (cat) setCategoryChip(cat.toLowerCase());
+    })();
+
+    // Payment method chips
+    document.querySelectorAll('.pm-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('orderPayment').value = btn.dataset.pm;
+        document.querySelectorAll('.pm-pill').forEach(b => {
+          b.className = 'pm-pill px-3 py-2 rounded-xl border text-xs font-bold transition border-slate-200 bg-white text-slate-600 hover:border-emerald-300';
+        });
+        btn.className = 'pm-pill px-3 py-2 rounded-xl border text-xs font-bold transition border-emerald-600 bg-emerald-50 text-emerald-900 ring-2 ring-emerald-500/20';
+      });
+    });
+
+    // Checkout modal logic
+    let currentUnitPrice = 0;
+    function openOrderModal(productId, title, unitPrice, unit, minQty, maxQty) {
+      currentUnitPrice = unitPrice;
+      document.getElementById('orderProductId').value = productId;
+      document.getElementById('modalProdTitle').textContent = title;
+      document.getElementById('modalProdMeta').textContent = `₹${unitPrice.toFixed(2)} per ${unit}`;
+      document.getElementById('orderUnitLabel').textContent = unit;
+      document.getElementById('orderMaxHint').textContent = `Min ${minQty} · Max ${maxQty.toFixed(1)}`;
+      const qtyInput = document.getElementById('orderQuantity');
+      qtyInput.min = minQty;
+      qtyInput.max = maxQty;
+      qtyInput.value = minQty;
+      updateOrderTotal();
+      document.getElementById('orderModal').classList.remove('hidden');
+    }
+
+    function closeOrderModal() {
+      document.getElementById('orderModal')?.classList.add('hidden');
+    }
+
+    function updateOrderTotal() {
+      const qty = parseFloat(document.getElementById('orderQuantity')?.value) || 0;
+      document.getElementById('orderTotalPreview').textContent = `₹${(qty * currentUnitPrice).toFixed(2)}`;
+    }
+    document.getElementById('orderQuantity')?.addEventListener('input', updateOrderTotal);
+
+    document.getElementById('checkoutForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('confirmOrderBtn');
+      btn.disabled = true;
+      btn.textContent = 'Placing Order...';
+
+      try {
+        const res = await fetch('/orders/create', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            productId: document.getElementById('orderProductId').value,
+            quantity: parseFloat(document.getElementById('orderQuantity').value),
+            deliveryAddress: document.getElementById('orderAddress').value.trim(),
+            paymentMethod: document.getElementById('orderPayment').value
+          })
+        });
+        const result = await res.json();
+        if (result.success) {
+          showToast({ title: 'Order Placed!', message: `Total ₹${result.totalPrice.toFixed(2)} · Estimated delivery in 5 days.`, type: 'success' });
+          closeOrderModal();
+          setTimeout(() => { window.location.href = '/orders/my-orders'; }, 1000);
+        } else {
+          showToast({ title: 'Order Error', message: result.error || 'Could not place order', type: 'error' });
         }
-
-        async function placeOrder(productId) {
-            const qtyInput = document.getElementById(`qty-${productId}`);
-            const quantity = parseFloat(qtyInput.value);
-            const addressInput = document.getElementById(`address-${productId}`);
-            const deliveryAddress = addressInput ? addressInput.value.trim() : '';
-            const paymentSelect = document.getElementById(`payment-${productId}`);
-            const paymentMethod = paymentSelect ? paymentSelect.value : 'Cash on Delivery';
-
-            if (!quantity || quantity <= 0) {
-                alert('❌ Please enter a valid quantity');
-                return;
-            }
-
-            if (!deliveryAddress) {
-                alert('❌ Please enter your delivery address');
-                return;
-            }
-
-            if (!confirm(`Confirm order of ${quantity} units?\nDelivery to: ${deliveryAddress}\nPayment: ${paymentMethod}`)) {
-                return;
-            }
-
-            try {
-                const response = await fetch('/orders/create', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        productId,
-                        quantity,
-                        deliveryAddress,
-                        paymentMethod
-                    })
-                });
-
-                const result = await response.json();
-
-                if (result.success) {
-                    alert(`✅ Order placed successfully! Total: ₹${result.totalPrice.toFixed(2)}\nEstimated delivery: 5 business days`);
-                    window.location.reload();
-                } else {
-                    alert(`❌ ${result.error}`);
-                }
-            } catch (error) {
-                alert('❌ Failed to place order. Please try again.');
-            }
-        }
-
-        // Search and Filter Functionality
-        function filterProducts() {
-            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
-            const maxPrice = parseFloat(document.getElementById('priceFilter').value) || Infinity;
-            const minQuantity = parseFloat(document.getElementById('quantityFilter').value) || 0;
-
-            const productCards = document.querySelectorAll('.product-card');
-            let visibleCount = 0;
-
-            productCards.forEach(card => {
-                const productType = card.dataset.productType;
-                const price = parseFloat(card.dataset.price);
-                const quantity = parseFloat(card.dataset.quantity);
-
-                const matchesSearch = productType.includes(searchTerm);
-                const matchesPrice = price <= maxPrice;
-                const matchesQuantity = quantity >= minQuantity;
-
-                if (matchesSearch && matchesPrice && matchesQuantity) {
-                    card.style.display = 'block';
-                    visibleCount++;
-                } else {
-                    card.style.display = 'none';
-                }
-            });
-
-            // Update visible count
-            document.getElementById('visibleCount').textContent = visibleCount;
-        }
-
-        function clearFilters() {
-            document.getElementById('searchInput').value = '';
-            document.getElementById('priceFilter').value = '';
-            document.getElementById('quantityFilter').value = '';
-            filterProducts();
-        }
-
-        // Attach event listeners
-        document.getElementById('searchInput')?.addEventListener('input', filterProducts);
-        document.getElementById('priceFilter')?.addEventListener('input', filterProducts);
-        document.getElementById('quantityFilter')?.addEventListener('input', filterProducts);
-
-        // Mobile menu toggle
-        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
-        const mobileMenu = document.getElementById('mobileMenu');
-        if (mobileMenuBtn && mobileMenu) {
-            mobileMenuBtn.addEventListener('click', (e) => { e.stopPropagation(); mobileMenu.classList.toggle('hidden'); mobileMenu.classList.toggle('active'); mobileMenuBtn.classList.toggle('active'); });
-            document.addEventListener('click', (e) => { if (!mobileMenu.contains(e.target) && !mobileMenuBtn.contains(e.target)) { mobileMenu.classList.add('hidden'); mobileMenu.classList.remove('active'); mobileMenuBtn.classList.remove('active'); } });
-        }
-
-        // Mobile filter panel toggle
-        const filterToggleBtn = document.getElementById('filterToggleBtn');
-        const filterPanel = document.getElementById('filterPanel');
-        const filterToggleChevron = document.getElementById('filterToggleChevron');
-        if (filterToggleBtn && filterPanel) {
-            filterToggleBtn.addEventListener('click', () => {
-                const isHidden = filterPanel.classList.toggle('hidden');
-                filterToggleBtn.setAttribute('aria-expanded', String(!isHidden));
-                if (filterToggleChevron) filterToggleChevron.classList.toggle('rotate-180', !isHidden);
-            });
-        }
-
-        // Scroll reveal
-        const revealObserver = new IntersectionObserver((entries) => {
-            entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); revealObserver.unobserve(e.target); } });
-        }, { threshold: 0.12 });
-        document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
-    </script>
+      } catch {
+        showToast({ title: 'Network Error', message: 'Failed to place order', type: 'error' });
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Place Order';
+      }
+    });
+  </script>
 </body>
 
 </html>

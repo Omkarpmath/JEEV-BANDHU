@@ -1,27 +1,20 @@
-<!DOCTYPE html>
-<html lang="en">
+<%- include('partials/head', { pageTitle: 'Error - JeevBandhu' }) %>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Error - JeevBandhu</title>
-    <link rel="stylesheet" href="/css/output.css">
-</head>
-
-<body class="bg-gray-50">
-    <div class="min-h-screen flex items-center justify-center py-12 px-4">
-        <div class="max-w-md w-full text-center">
-            <div class="text-6xl mb-4">⚠️</div>
-            <h1 class="text-3xl font-bold text-gray-900 mb-4">Oops!</h1>
-            <p class="text-lg text-gray-600 mb-8">
-                <%= message || 'Something went wrong' %>
-            </p>
-            <a href="<%= user && user.role === 'farmer' ? '/dashboard' : user ? '/marketplace' : '/' %>"
-                class="btn-primary">
-                Go Back Home
-            </a>
-        </div>
+<body class="bg-soft-sage min-h-screen font-sans flex items-center justify-center p-4">
+  <div class="max-w-md w-full glass-card p-8 text-center shadow-xl animate-slide-up">
+    <div class="w-16 h-16 mx-auto mb-5 rounded-2xl bg-red-50 border border-red-200 text-red-600 flex items-center justify-center">
+      <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
+      </svg>
     </div>
+    <h1 class="text-2xl font-extrabold text-slate-900 mb-2">Something went wrong</h1>
+    <p class="text-sm text-slate-600 mb-7 leading-relaxed">
+      <%= typeof message !== 'undefined' && message ? message : (typeof error !== 'undefined' && error ? error : 'We could not complete your request.') %>
+    </p>
+    <a href="<%= user && user.role === 'farmer' ? '/dashboard' : user ? '/marketplace' : '/' %>" class="btn-primary w-full">
+      Go Back Home
+    </a>
+  </div>
 </body>
 
 </html>

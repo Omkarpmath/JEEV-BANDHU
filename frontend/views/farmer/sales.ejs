@@ -1,298 +1,195 @@
-<!DOCTYPE html>
-<html lang="en">
+<%- include('../partials/head', { pageTitle: 'Sales & Orders - JeevBandhu' }) %>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sales Dashboard - JeevBandhu</title>
-    <link rel="stylesheet" href="/css/output.css">
-</head>
+<body class="bg-soft-sage min-h-screen font-sans">
+  <%- include('../partials/farmer-sidebar', { activePage: 'sales' }) %>
+  <%- include('../partials/toast') %>
 
-<body class="bg-gradient-to-br from-emerald-50 via-white to-blue-50 min-h-screen">
-    <!-- Navigation -->
-    <nav class="bg-white shadow-md">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-16">
-                <a href="/dashboard" class="text-2xl font-bold text-emerald-600">🐄 JeevBandhu</a>
-                <div class="flex items-center space-x-6">
-                    <a href="/dashboard" class="text-gray-700 hover:text-emerald-600 transition">Dashboard</a>
-                    <a href="/my-products" class="text-gray-700 hover:text-emerald-600 transition">My Products</a>
-                    <a href="/orders/sales" class="text-emerald-600 font-semibold">Sales</a>
-                    <span class="text-gray-600">Hi, <%= user.name %></span>
-                    <form action="/logout" method="POST" class="inline">
-                        <button type="submit" class="text-red-600 hover:text-red-700 transition">Logout</button>
-                    </form>
-                </div>
-            </div>
+  <div class="lg:ml-64 min-h-screen flex flex-col">
+    <main class="flex-1 w-full px-5 sm:px-8 lg:px-10 py-6 lg:py-8">
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-7">
+        <div>
+          <p class="label-caps text-emerald-700 mb-1">Commerce Analytics</p>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Sales &amp; Order Fulfillment</h1>
+          <p class="text-sm text-slate-500 mt-1">Confirm incoming buyer orders, track delivery addresses, and monitor revenue</p>
         </div>
-    </nav>
+        <a href="/my-products" class="btn-ghost">Manage Products</a>
+      </div>
 
-    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div class="mb-8">
-            <h1 class="text-3xl font-bold text-gray-900">📊 Sales Dashboard</h1>
-            <p class="text-gray-600 mt-2">Track your orders and revenue</p>
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
+        <div class="stat-card border-t-4 border-t-emerald-300">
+          <p class="label-caps text-emerald-200">Total Revenue</p>
+          <p class="stat-number mt-2">₹<%= stats.totalRevenue.toFixed(2) %></p>
+          <p class="text-xs text-emerald-100/80 mt-2">Verified marketplace earnings</p>
         </div>
 
-        <!-- Statistics Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            <div
-                class="bg-white rounded-xl shadow-lg border-2 border-emerald-200 p-6 hover:shadow-xl transition-shadow">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-sm font-semibold text-gray-600 mb-1">💰 Total Revenue</p>
-                        <p class="text-3xl font-bold text-emerald-600">₹<%= stats.totalRevenue.toFixed(2) %>
-                        </p>
-                    </div>
-                    <div class="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center">
-                        <span class="text-3xl">💰</span>
-                    </div>
-                </div>
-            </div>
-            <div class="bg-white rounded-xl shadow-lg border-2 border-blue-200 p-6 hover:shadow-xl transition-shadow">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-sm font-semibold text-gray-600 mb-1">📦 Total Orders</p>
-                        <p class="text-3xl font-bold text-blue-600">
-                            <%= stats.totalOrders %>
-                        </p>
-                    </div>
-                    <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center">
-                        <span class="text-3xl">📦</span>
-                    </div>
-                </div>
-            </div>
-            <div class="bg-white rounded-xl shadow-lg border-2 border-yellow-200 p-6 hover:shadow-xl transition-shadow">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-sm font-semibold text-gray-600 mb-1">⏳ Pending Orders</p>
-                        <p class="text-3xl font-bold text-yellow-600">
-                            <%= stats.pendingOrders %>
-                        </p>
-                    </div>
-                    <div class="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center">
-                        <span class="text-3xl">⏳</span>
-                    </div>
-                </div>
-            </div>
+        <div class="stat-card border-t-4 border-t-sky-300">
+          <p class="label-caps text-emerald-200">Total Orders</p>
+          <p class="text-3xl sm:text-4xl font-extrabold text-white mt-2"><%= stats.totalOrders %></p>
+          <p class="text-xs text-emerald-100/80 mt-2">Across all active products</p>
         </div>
 
-        <!-- Orders List -->
-        <div class="bg-white rounded-lg shadow-md border border-gray-200 overflow-hidden">
-            <div class="px-6 py-6 border-b border-gray-200 bg-gradient-to-r from-emerald-50 to-blue-50">
-                <h2 class="text-2xl font-bold text-gray-900">📋 Recent Orders</h2>
-            </div>
+        <div class="stat-card border-t-4 border-t-amber-300">
+          <p class="label-caps text-emerald-200">Pending Action</p>
+          <p class="text-3xl sm:text-4xl font-extrabold text-amber-300 mt-2"><%= stats.pendingOrders %></p>
+          <p class="text-xs text-amber-100/90 mt-2">Awaiting confirmation</p>
+        </div>
+      </div>
 
-            <% if (orders.length===0) { %>
-                <div class="text-center py-16">
-                    <div class="text-6xl mb-4">📦</div>
-                    <h3 class="text-xl font-bold text-gray-700 mb-2">No Sales Yet</h3>
-                    <p class="text-gray-600">List products to start receiving orders!</p>
-                </div>
-                <% } else { %>
-                    <div class="overflow-x-auto p-6">
-                        <table class="min-w-full table-auto">
-                            <thead class="bg-gray-50 border-b-2 border-gray-200">
-                                <tr>
-                                    <th
-                                        class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
-                                        Order ID
-                                    </th>
-                                    <th
-                                        class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
-                                        Product
-                                    </th>
-                                    <th
-                                        class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
-                                        Quantity
-                                    </th>
-                                    <th
-                                        class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
-                                        Amount
-                                    </th>
-                                    <th
-                                        class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
-                                        Status
-                                    </th>
-                                    <th
-                                        class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
-                                        Date
-                                    </th>
-                                    <th
-                                        class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
-                                        Actions
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody class="bg-white">
-                                <% orders.forEach((order, index)=> { %>
-                                    <tr
-                                        class="border-b border-gray-100 hover:bg-emerald-50 transition-colors <%= index % 2 === 0 ? 'bg-white' : 'bg-gray-50' %>">
-                                        <td class="px-4 py-4 whitespace-nowrap">
-                                            <span class="text-sm font-bold text-gray-900">#<%=
-                                                    order._id.toString().substring(0, 8).toUpperCase() %></span>
-                                        </td>
-                                        <td class="px-4 py-4 whitespace-nowrap">
-                                            <div class="text-sm font-semibold text-gray-900 mb-1">
-                                                <%= order.productType %>
-                                            </div>
-                                            <div class="text-xs text-gray-500">
-                                                🏷️ <%= order.animalTagId %>
-                                            </div>
-                                        </td>
-                                        <td class="px-4 py-4 whitespace-nowrap">
-                                            <span class="text-sm text-gray-900 font-medium">
-                                                <%= order.quantity %>
-                                                    <%= order.unit %>
-                                            </span>
-                                        </td>
-                                        <td class="px-4 py-4 whitespace-nowrap">
-                                            <span class="text-lg font-bold text-emerald-600">
-                                                ₹<%= order.totalPrice.toFixed(2) %>
-                                            </span>
-                                        </td>
-                                        <td class="px-4 py-4 whitespace-nowrap">
-                                            <% if (order.status==='pending' ) { %>
-                                                <span
-                                                    class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-800">
-                                                    ⏳ Pending
-                                                </span>
-                                                <% } else if (order.status==='confirmed' ) { %>
-                                                    <span
-                                                        class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">
-                                                        ✅ Confirmed
-                                                    </span>
-                                                    <% } else if (order.status==='delivered' ) { %>
-                                                        <span
-                                                            class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold bg-green-100 text-green-800">
-                                                            🎉 Delivered
-                                                        </span>
-                                                        <% } else if (order.status==='cancelled' ) { %>
-                                                            <span
-                                                                class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold bg-red-100 text-red-800">
-                                                                ❌ Cancelled
-                                                            </span>
-                                                            <% } %>
-                                        </td>
-                                        <td class="px-4 py-4 whitespace-nowrap">
-                                            <span class="text-sm text-gray-600">
-                                                <%= new Date(order.createdAt).toLocaleDateString('en-IN') %>
-                                            </span>
-                                        </td>
-                                        <td class="px-4 py-4 whitespace-nowrap">
-                                            <% if (order.status==='pending' ) { %>
-                                                <div class="flex flex-col space-y-2">
-                                                    <button onclick="updateStatus('<%= order._id %>', 'confirmed')"
-                                                        class="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 font-medium text-xs transition shadow-sm">
-                                                        ✅ Confirm
-                                                    </button>
-                                                    <button onclick="updateStatus('<%= order._id %>', 'cancelled')"
-                                                        class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium text-xs transition shadow-sm">
-                                                        ❌ Cancel
-                                                    </button>
-                                                </div>
-                                                <% } else if (order.status==='confirmed' ) { %>
-                                                    <button onclick="updateStatus('<%= order._id %>', 'delivered')"
-                                                        class="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 font-medium text-xs transition shadow-sm">
-                                                        🎉 Mark Delivered
-                                                    </button>
-                                                    <% } else { %>
-                                                        <span class="text-gray-400 text-sm">—</span>
-                                                        <% } %>
-                                        </td>
-                                    </tr>
-                                    <!-- Expandable Order Details -->
-                                    <tr class="bg-gray-100 border-b border-gray-200">
-                                        <td colspan="7" class="px-6 py-4">
-                                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                                <!-- Delivery Information -->
-                                                <% if (order.deliveryAddress) { %>
-                                                    <div class="bg-white p-4 rounded-lg border border-amber-200">
-                                                        <h4 class="font-semibold text-gray-900 mb-2 flex items-center">
-                                                            <span class="text-xl mr-2">📍</span> Delivery Information
-                                                        </h4>
-                                                        <p class="text-sm text-gray-700 mb-2">
-                                                            <%= order.deliveryAddress %>
-                                                        </p>
-                                                        <% const estimatedDate=new Date(order.createdAt);
-                                                            estimatedDate.setDate(estimatedDate.getDate() +
-                                                            (order.estimatedDeliveryDays || 5)); %>
-                                                            <p class="text-xs text-gray-600">
-                                                                Est. Delivery: <%=
-                                                                    estimatedDate.toLocaleDateString('en-IN', {
-                                                                    year: 'numeric' , month: 'long' , day: 'numeric' })
-                                                                    %>
-                                                            </p>
-                                                    </div>
-                                                    <% } %>
+      <!-- Orders Feed -->
+      <div class="glass-card overflow-hidden">
+        <div class="px-6 py-5 border-b border-emerald-100 flex items-center justify-between bg-white/70">
+          <h2 class="text-lg font-extrabold text-slate-900">Recent Orders</h2>
+          <span class="text-xs font-bold text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200"><%= orders.length %> order(s)</span>
+        </div>
 
-                                                        <!-- Payment Information -->
-                                                        <div class="bg-white p-4 rounded-lg border border-green-200">
-                                                            <h4
-                                                                class="font-semibold text-gray-900 mb-2 flex items-center">
-                                                                <span class="text-xl mr-2">💳</span> Payment Details
-                                                            </h4>
-                                                            <p class="text-sm text-gray-700">
-                                                                <span class="font-medium">Method:</span>
-                                                                <%= order.paymentMethod || 'Cash on Delivery' %>
-                                                            </p>
-                                                            <p class="text-sm text-gray-700 mt-1">
-                                                                <span class="font-medium">Status:</span>
-                                                                <% if (order.paymentStatus==='completed' ) { %>
-                                                                    <span class="text-green-600 font-semibold">✅
-                                                                        Completed</span>
-                                                                    <% } else if (order.paymentStatus==='failed' ) { %>
-                                                                        <span class="text-red-600 font-semibold">❌
-                                                                            Failed</span>
-                                                                        <% } else { %>
-                                                                            <span
-                                                                                class="text-yellow-600 font-semibold">⏳
-                                                                                Pending</span>
-                                                                            <% } %>
-                                                            </p>
-                                                        </div>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    <% }) %>
-                            </tbody>
-                        </table>
-                    </div>
+        <% if (orders.length === 0) { %>
+          <div class="text-center py-16 px-6">
+            <h3 class="text-lg font-extrabold text-slate-800 mb-1">No Sales Yet</h3>
+            <p class="text-sm text-slate-500 mb-5">Publish bio-safe products to begin receiving orders.</p>
+            <a href="/list-product" class="btn-primary">List a Product</a>
+          </div>
+        <% } else { %>
+          <div class="divide-y divide-emerald-100/70">
+            <% orders.forEach(order => {
+              const shortId = order._id.toString().substring(0, 8).toUpperCase();
+              const estDate = new Date(order.createdAt);
+              estDate.setDate(estDate.getDate() + (order.estimatedDeliveryDays || 5));
+            %>
+              <div class="p-5 sm:p-6 hover:bg-emerald-50/35 transition">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-4">
+                  <div class="flex flex-wrap items-center gap-3">
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-900 text-white text-xs font-extrabold tracking-wider">
+                      #<%= shortId %>
+                    </span>
+                    <h3 class="text-base font-extrabold text-slate-900"><%= order.productType %></h3>
+                    <span class="text-xs font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                      Tag: <%= order.animalTagId %>
+                    </span>
+                    <span class="text-xs text-slate-500"><%= new Date(order.createdAt).toLocaleDateString('en-IN') %></span>
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-3">
+                    <span class="text-sm font-bold text-slate-700"><%= order.quantity %> <%= order.unit %></span>
+                    <span class="text-lg font-extrabold text-emerald-700">₹<%= order.totalPrice.toFixed(2) %></span>
+
+                    <% if (order.status === 'pending') { %>
+                      <span class="badge bg-amber-100 text-amber-800 border border-amber-200">Pending</span>
+                    <% } else if (order.status === 'confirmed') { %>
+                      <span class="badge bg-sky-100 text-sky-800 border border-sky-200">Confirmed</span>
+                    <% } else if (order.status === 'delivered') { %>
+                      <span class="badge-biosafe">✓ Delivered</span>
+                    <% } else { %>
+                      <span class="badge bg-red-100 text-red-700 border border-red-200">Cancelled</span>
                     <% } %>
-        </div>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+                  <% if (order.deliveryAddress) { %>
+                    <div class="bg-amber-50/75 border border-amber-200/70 rounded-xl p-3.5 text-xs">
+                      <p class="label-caps text-amber-800 mb-1">Delivery Address</p>
+                      <p class="text-slate-700 font-medium"><%= order.deliveryAddress %></p>
+                      <p class="text-slate-500 mt-1">Est. Delivery: <%= estDate.toLocaleDateString('en-IN') %></p>
+                    </div>
+                  <% } %>
+
+                  <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 text-xs">
+                    <p class="label-caps text-slate-500 mb-1">Payment</p>
+                    <p class="text-slate-800 font-semibold"><%= order.paymentMethod || 'Cash on Delivery' %></p>
+                    <p class="mt-1 font-bold <%= order.paymentStatus === 'completed' ? 'text-emerald-600' : order.paymentStatus === 'failed' ? 'text-red-600' : 'text-amber-600' %>">
+                      Status: <%= (order.paymentStatus || 'pending').toUpperCase() %>
+                    </p>
+                  </div>
+
+                  <div class="flex flex-wrap lg:justify-end gap-2">
+                    <% if (order.status === 'pending') { %>
+                      <button type="button" onclick="updateStatus('<%= order._id %>', 'confirmed', '<%= shortId %>', '<%= order.productType %>')" class="btn-primary py-2 px-4 text-xs">
+                        Confirm Order
+                      </button>
+                      <button type="button" onclick="updateStatus('<%= order._id %>', 'cancelled', '<%= shortId %>', '<%= order.productType %>')" class="btn-danger py-2 px-4 text-xs">
+                        Cancel
+                      </button>
+                    <% } else if (order.status === 'confirmed') { %>
+                      <button type="button" onclick="updateStatus('<%= order._id %>', 'delivered', '<%= shortId %>', '<%= order.productType %>')" class="btn-gold py-2 px-4 text-xs">
+                        Mark Delivered
+                      </button>
+                    <% } else { %>
+                      <span class="text-xs font-semibold text-slate-400">Order finalized</span>
+                    <% } %>
+                  </div>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
     </main>
 
-    <footer class="bg-gray-800 text-white mt-12 py-6">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <p>&copy; 2024 JeevBandhu. Building trust through transparency.</p>
-        </div>
-    </footer>
+    <%- include('../partials/footer') %>
+  </div>
 
-    <script>
-        async function updateStatus(orderId, newStatus) {
-            if (!confirm(`Are you sure you want to mark this order as ${newStatus}?`)) {
-                return;
-            }
-
-            try {
-                const response = await fetch(`/orders/${orderId}/status`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ status: newStatus })
-                });
-
-                const result = await response.json();
-
-                if (result.success) {
-                    alert(`✅ Order ${newStatus} successfully!`);
-                    location.reload();
-                } else {
-                    alert(`❌ ${result.error}`);
-                }
-            } catch (error) {
-                alert('❌ Failed to update order status');
-            }
+  <script>
+    function updateStatus(orderId, newStatus, shortId, productType) {
+      const cfg = {
+        confirmed: {
+          title: `Confirm Order #${shortId}?`,
+          message: `Confirm "${productType}" order and notify the buyer that their batch is being prepared for dispatch.`,
+          confirmText: 'Confirm Order',
+          variant: 'primary',
+          toastTitle: 'Order Confirmed',
+          toastMessage: `Order #${shortId} (${productType}) has been confirmed!`,
+          toastType: 'success'
+        },
+        delivered: {
+          title: `Mark Order #${shortId} as Delivered?`,
+          message: `Confirm that "${productType}" has been delivered to the buyer's address.`,
+          confirmText: 'Mark Delivered',
+          variant: 'gold',
+          toastTitle: 'Order Delivered',
+          toastMessage: `Order #${shortId} (${productType}) marked as delivered!`,
+          toastType: 'delivered'
+        },
+        cancelled: {
+          title: `Cancel Order #${shortId}?`,
+          message: `Are you sure you want to cancel this "${productType}" order?`,
+          confirmText: 'Cancel Order',
+          variant: 'danger',
+          toastTitle: 'Order Cancelled',
+          toastMessage: `Order #${shortId} was cancelled.`,
+          toastType: 'warning'
         }
-    </script>
+      }[newStatus];
+
+      if (!cfg) return;
+
+      showConfirmModal({
+        title: cfg.title,
+        message: cfg.message,
+        confirmText: cfg.confirmText,
+        variant: cfg.variant,
+        onConfirm: async () => {
+          try {
+            const res = await fetch(`/orders/${orderId}/status`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ status: newStatus })
+            });
+            const result = await res.json();
+            if (result.success) {
+              showToast({ title: cfg.toastTitle, message: cfg.toastMessage, type: cfg.toastType });
+              setTimeout(() => location.reload(), 1100);
+            } else {
+              showToast({ title: 'Update Failed', message: result.error || 'Failed to update order status', type: 'error' });
+            }
+          } catch {
+            showToast({ title: 'Network Error', message: 'Failed to update order status', type: 'error' });
+          }
+        }
+      });
+    }
+  </script>
 </body>
 
 </html>

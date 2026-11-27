@@ -1,136 +1,150 @@
-<!DOCTYPE html>
-<html lang="en">
+<%- include('../partials/head', { pageTitle: 'Sign In - JeevBandhu' }) %>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - JeevBandhu</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/output.css">
-</head>
+<body class="bg-soft-sage min-h-screen font-sans">
+  <div class="min-h-screen grid grid-cols-1 lg:grid-cols-12">
 
-<body class="bg-surface-light min-h-screen font-sans">
-    <div class="min-h-screen flex">
+    <!-- Left Deep Forest-Slate Showcase (Desktop) -->
+    <div class="hidden lg:flex lg:col-span-6 relative overflow-hidden bg-hero-dark flex-col justify-between p-12 xl:p-16">
+      <div class="absolute inset-0 pointer-events-none" aria-hidden="true">
+        <div class="absolute -top-24 -left-24 w-96 h-96 bg-emerald-500/15 rounded-full blur-3xl animate-float-slow"></div>
+        <div class="absolute bottom-10 -right-16 w-80 h-80 bg-amber-400/10 rounded-full blur-3xl animate-float-slow" style="animation-delay: 2s;"></div>
+        <span class="particle" style="left: 14%; width: 7px; height: 7px; animation-duration: 15s;"></span>
+        <span class="particle" style="left: 58%; width: 8px; height: 8px; animation-duration: 18s; animation-delay: 3s;"></span>
+      </div>
 
-        <!-- Left brand panel (desktop only) -->
-        <div class="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-gradient-to-br from-emerald-950 via-emerald-800 to-emerald-600 flex-col justify-between p-12">
-            <!-- Abstract CSS art -->
-            <div class="absolute inset-0 pointer-events-none" aria-hidden="true">
-                <div class="absolute -top-24 -left-24 w-96 h-96 bg-emerald-400/30 rounded-full blur-3xl animate-float-slow"></div>
-                <div class="absolute bottom-10 -right-20 w-80 h-80 bg-gold-400/20 rounded-full blur-3xl animate-float-slow" style="animation-delay: 2s;"></div>
-                <div class="absolute top-1/3 right-1/4 w-52 h-52 bg-emerald-300/20 rounded-full blur-2xl animate-float-slow" style="animation-delay: 4s;"></div>
-                <span class="particle" style="left: 12%; width: 8px; height: 8px; animation-duration: 14s; animation-delay: 0s;"></span>
-                <span class="particle" style="left: 30%; width: 5px; height: 5px; animation-duration: 18s; animation-delay: 3s;"></span>
-                <span class="particle" style="left: 55%; width: 10px; height: 10px; animation-duration: 16s; animation-delay: 6s;"></span>
-                <span class="particle" style="left: 74%; width: 6px; height: 6px; animation-duration: 20s; animation-delay: 2s;"></span>
-                <span class="particle" style="left: 88%; width: 7px; height: 7px; animation-duration: 15s; animation-delay: 8s;"></span>
-            </div>
+      <a href="/" class="relative z-10 flex items-center gap-3 text-xl font-extrabold text-white">
+        <span class="w-10 h-10 rounded-xl bg-brand-gradient flex items-center justify-center shadow-glow-emerald">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/></svg>
+        </span>
+        JeevBandhu
+      </a>
 
-            <!-- Brand logo -->
-            <a href="/" class="relative z-10 flex items-center gap-2 text-2xl font-extrabold text-white">
-                <span class="text-3xl">🐄</span> JeevBandhu
-            </a>
-
-            <!-- Tagline + bullets -->
-            <div class="relative z-10 max-w-lg">
-                <h1 class="text-4xl xl:text-5xl font-extrabold text-white leading-tight">
-                    Protect your herd.<br>
-                    <span class="text-gold-400">Prove your quality.</span>
-                </h1>
-                <p class="mt-4 text-emerald-100 text-lg">Bio-safe livestock health management built for Indian farmers.</p>
-                <ul class="mt-8 space-y-4 text-white">
-                    <li class="flex items-center gap-3">
-                        <span class="flex-shrink-0 w-7 h-7 rounded-full bg-white/15 flex items-center justify-center">
-                            <svg class="w-4 h-4 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                        </span>
-                        <span class="font-medium">AI-powered disease diagnosis for your animals</span>
-                    </li>
-                    <li class="flex items-center gap-3">
-                        <span class="flex-shrink-0 w-7 h-7 rounded-full bg-white/15 flex items-center justify-center">
-                            <svg class="w-4 h-4 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                        </span>
-                        <span class="font-medium">Automatic withdrawal-period compliance tracking</span>
-                    </li>
-                    <li class="flex items-center gap-3">
-                        <span class="flex-shrink-0 w-7 h-7 rounded-full bg-white/15 flex items-center justify-center">
-                            <svg class="w-4 h-4 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                        </span>
-                        <span class="font-medium">Sell verified bio-safe products in the marketplace</span>
-                    </li>
-                </ul>
-            </div>
-
-            <p class="relative z-10 text-emerald-200/70 text-sm">© 2024 JeevBandhu — Ensuring Bio-Safe Livestock Products</p>
+      <div class="relative z-10 space-y-8 max-w-xl">
+        <div>
+          <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/25 text-emerald-300 text-xs font-bold uppercase tracking-wider mb-5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            India's Bio-Safe Livestock Network
+          </span>
+          <h1 class="text-4xl xl:text-5xl font-extrabold text-white leading-[1.12] tracking-tight">
+            Protect your herd.<br>
+            <span class="gradient-text-light">Prove your quality.</span>
+          </h1>
+          <p class="mt-4 text-slate-300 text-base leading-relaxed max-w-md">
+            Digital health passports, automated withdrawal compliance, and verified farm-to-table commerce in one workspace.
+          </p>
         </div>
 
-        <!-- Right form panel -->
-        <div class="w-full lg:w-1/2 bg-gradient-to-b from-white to-green-50 flex flex-col">
-            <div class="p-6 sm:p-8">
-                <a href="/" class="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-800 transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-                    JeevBandhu
-                </a>
+        <!-- Floating Live Showcase Card -->
+        <div class="card-glass p-6 border border-emerald-400/20 max-w-md">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <p class="text-[10px] uppercase tracking-wider font-bold text-emerald-400">Live Bio-Link Passport</p>
+              <p class="text-base font-extrabold text-white mt-0.5">IND-GIR-104 · Gir Cow</p>
             </div>
-
-            <div class="flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-8 pb-12">
-                <div class="max-w-md w-full animate-fade-in">
-                    <div class="text-center">
-                        <span class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-brand-gradient text-3xl shadow-glow-emerald">🐄</span>
-                        <h2 class="mt-5 text-3xl font-extrabold text-gray-900">Welcome back</h2>
-                        <p class="mt-2 text-sm text-gray-600">
-                            Sign in to your account
-                        </p>
-                    </div>
-
-                    <form class="mt-8" action="/login" method="POST">
-                        <div class="card shadow-xl rounded-2xl">
-                            <% if (error) { %>
-                                <div class="mb-5 flex items-start gap-3 p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl animate-slide-up" role="alert">
-                                    <svg class="w-5 h-5 flex-shrink-0 mt-0.5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
-                                    <span class="text-sm font-medium"><%= error %></span>
-                                </div>
-                                <% } %>
-
-                                    <div class="space-y-5">
-                                        <div>
-                                            <label for="email" class="block text-sm font-semibold text-gray-700 mb-1.5">Email Address</label>
-                                            <input id="email" name="email" type="email" required class="input-field"
-                                                placeholder="john@example.com">
-                                        </div>
-
-                                        <div>
-                                            <label for="password" class="block text-sm font-semibold text-gray-700 mb-1.5">Password</label>
-                                            <input id="password" name="password" type="password" required class="input-field"
-                                                placeholder="Your password">
-                                        </div>
-                                    </div>
-
-                                    <div class="mt-6">
-                                        <button type="submit" class="w-full btn-primary">
-                                            Sign In
-                                        </button>
-                                    </div>
-
-                                    <div class="mt-5 text-center">
-                                        <p class="text-sm text-gray-600">
-                                            Don't have an account?
-                                            <a href="/register"
-                                                class="font-semibold text-emerald-600 hover:text-emerald-500">Create one</a>
-                                        </p>
-                                    </div>
-                        </div>
-                    </form>
-
-                    <p class="mt-6 flex items-center justify-center gap-2 text-sm text-gray-500">
-                        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-1.13a4 4 0 10-4-4 4 4 0 004 4zm6 0a4 4 0 10-1.33-7.77"/></svg>
-                        Join 1,200+ farmers protecting their livestock
-                    </p>
-                </div>
+            <span class="badge-biosafe text-[10px]">✓ BioSafe</span>
+          </div>
+          <div class="grid grid-cols-3 gap-3 text-center text-xs">
+            <div class="bg-slate-900/60 border border-white/10 rounded-xl p-3">
+              <p class="text-slate-400 text-[10px]">Health Index</p>
+              <p class="font-extrabold text-emerald-300 text-sm mt-1">98 / 100</p>
             </div>
+            <div class="bg-slate-900/60 border border-white/10 rounded-xl p-3">
+              <p class="text-slate-400 text-[10px]">Withdrawal</p>
+              <p class="font-extrabold text-white text-sm mt-1">0 Days</p>
+            </div>
+            <div class="bg-slate-900/60 border border-white/10 rounded-xl p-3">
+              <p class="text-slate-400 text-[10px]">Bio-Safety</p>
+              <p class="font-extrabold text-amber-300 text-sm mt-1">Verified</p>
+            </div>
+          </div>
         </div>
+      </div>
+
+      <div class="relative z-10 flex items-center justify-between text-xs text-slate-400">
+        <span>© <%= new Date().getFullYear() %> JeevBandhu</span>
+        <span>2,400+ Verified Animals Tracked</span>
+      </div>
     </div>
+
+    <!-- Right Sign-In Panel -->
+    <div class="lg:col-span-6 flex flex-col justify-between bg-white/60 backdrop-blur-sm">
+      <div class="p-6 sm:px-10 flex items-center justify-between">
+        <a href="/" class="inline-flex items-center gap-2 text-sm font-bold text-emerald-700 hover:text-emerald-800 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/></svg>
+          Home
+        </a>
+        <a href="/register" class="text-xs font-bold text-emerald-700 hover:text-emerald-800 bg-emerald-50 px-4 py-2 rounded-full border border-emerald-200 transition">
+          New here? Create account →
+        </a>
+      </div>
+
+      <div class="flex-1 flex items-center justify-center px-5 sm:px-12 py-8">
+        <div class="max-w-lg w-full animate-fade-in">
+          <div class="mb-7">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold mb-3">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              Farmer &amp; Buyer Workspace
+            </span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Welcome back</h2>
+            <p class="mt-2 text-sm text-slate-500">Sign in with your registered email and password to continue.</p>
+          </div>
+
+          <form action="/login" method="POST" class="bg-white rounded-3xl p-7 sm:p-8 border border-emerald-100 shadow-xl">
+            <% if (error) { %>
+              <div class="mb-5 flex items-start gap-3 p-4 bg-red-50 border border-red-200 text-red-700 rounded-2xl animate-shake" role="alert">
+                <svg class="w-5 h-5 shrink-0 mt-0.5 text-red-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
+                <span class="text-sm font-semibold"><%= error %></span>
+              </div>
+            <% } %>
+
+            <div class="space-y-5">
+              <div>
+                <label for="email" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Email Address</label>
+                <div class="relative">
+                  <svg class="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75"/></svg>
+                  <input id="email" name="email" type="email" required autocomplete="email" class="input-modern pl-11 py-3.5" placeholder="you@example.com">
+                </div>
+              </div>
+
+              <div>
+                <label for="password" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Password</label>
+                <div class="relative">
+                  <svg class="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>
+                  <input id="password" name="password" type="password" required autocomplete="current-password" class="input-modern pl-11 pr-11 py-3.5" placeholder="Enter your password">
+                  <button type="button" onclick="togglePass('password', this)" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-emerald-600 p-1" aria-label="Toggle password visibility">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full btn-primary mt-7 py-3.5 text-base">
+              Sign In to Dashboard
+            </button>
+
+            <div class="mt-6 pt-5 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+              <span>Don't have an account yet?</span>
+              <a href="/register" class="font-bold text-emerald-700 hover:text-emerald-600">Create a free account →</a>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="px-6 sm:px-10 py-5 flex items-center justify-between text-xs text-slate-400 border-t border-emerald-100/60">
+        <span>Role-aware Farmer &amp; Buyer access</span>
+        <span>Encrypted session security</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function togglePass(id, btn) {
+      const inp = document.getElementById(id);
+      if (!inp) return;
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+      btn.classList.toggle('text-emerald-600');
+    }
+  </script>
 </body>
 
 </html>
