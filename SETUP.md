@@ -1,7 +1,7 @@
 # Quick Start Guide
 
 ## Prerequisites
-- Node.js (v16 or higher)
+- Node.js (v18 or higher)
 - MongoDB Atlas account (free tier works)
 
 ## Setup Steps
@@ -28,11 +28,18 @@
 
 ### 2. Configure Environment Variables
 
-The `.env` file has been created for you. Edit it and replace these values:
+Create `backend/.env` from the template and add your Google Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey):
+
+```bash
+cp backend/.env.example backend/.env
+```
 
 ```env
 MONGODB_URI=mongodb+srv://YOUR_USERNAME:YOUR_PASSWORD@YOUR_CLUSTER.mongodb.net/jeevbandhu?retryWrites=true&w=majority
 SESSION_SECRET=generate-a-random-secret-string-here
+GEMINI_API_KEY=your_gemini_api_key_here
+GEMINI_MODEL=gemini-3.5-flash-lite
+GEMINI_EMBEDDING_MODEL=gemini-embedding-001
 PORT=3000
 NODE_ENV=development
 ```

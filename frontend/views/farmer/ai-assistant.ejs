@@ -340,19 +340,20 @@
                     body: JSON.stringify({ symptoms: selectedSymptoms })
                 });
 
-                const data = await response.json();
+                const data = await response.json().catch(() => ({}));
 
-                if (data.success) {
+                if (!response.ok || !data.success || !data.diagnosis) {
+                    throw new Error(data.error || 'The diagnosis service could not complete the request.');
+                } else {
                     currentDiagnosis = data.diagnosis;
                     showDiagnosis(data.diagnosis);
-                } else {
-                    alert('❌ ' + data.error);
                 }
             } catch (error) {
-                alert('❌ Failed to diagnose. Please try again.');
+                alert('❌ ' + (error.message || 'Failed to diagnose. Please try again.'));
             } finally {
                 loadingIndicator.classList.add('hidden');
                 document.getElementById('symptomGrid').parentElement.style.opacity = '1';
+                diagnoseBtn.disabled = selectedSymptoms.length === 0;
             }
         });
 

@@ -15,6 +15,7 @@ A full-stack web application for tracking livestock health and ensuring bio-safe
 - **Backend**: Node.js, Express.js
 - **Database**: MongoDB (Native Driver)
 - **Session Management**: express-session with MongoDB store
+- **AI**: Google Gemini for diagnosis, RAG responses, and retrieval embeddings
 
 ## Project Structure
 
@@ -50,13 +51,13 @@ npm install
 
 ### 2. Configure Environment
 
-Create a `.env` file in the root directory (copy from `.env.example`):
+Create `backend/.env` from the backend template:
 
 ```bash
-cp .env.example .env
+cp backend/.env.example backend/.env
 ```
 
-Update the MongoDB connection string and session secret.
+Set your Gemini API key, MongoDB connection string, and session secret.
 
 ### 3. Build Frontend Assets
 

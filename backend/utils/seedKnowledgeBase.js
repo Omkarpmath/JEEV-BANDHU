@@ -4,6 +4,7 @@ const { generateEmbeddingsBatch } = require('./embeddingService');
 const { estimateTokenCount } = require('./pdfProcessor');
 const { createDocument, getDocumentsByUser } = require('../models/Document');
 const { createChunksBatch } = require('../models/Chunk');
+const { EMBEDDING_MODEL } = require('./geminiService');
 
 const SYSTEM_PDF_PATH = path.join(__dirname, '../test-documents/livestock.pdf');
 const SYSTEM_USER_ID = 'SYSTEM'; // Special ID for system documents
@@ -75,7 +76,8 @@ async function loadKnowledgeBase() {
       chunkIndex: chunk.index,
       text: chunk.text,
       embedding: validEmbeddings[idx],
-      tokenCount: estimateTokenCount(chunk.text)
+      tokenCount: estimateTokenCount(chunk.text),
+      embeddingModel: EMBEDDING_MODEL
     }));
 
     await createChunksBatch(chunksToSave);

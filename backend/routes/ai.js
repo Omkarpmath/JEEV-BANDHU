@@ -5,7 +5,7 @@ const path = require('path');
 const fs = require('fs').promises;
 const { requireAuth, requireRole } = require('../middleware/auth');
 const { processPDF, estimateTokenCount } = require('../utils/pdfProcessor');
-const { generateEmbeddingsBatch } = require('../utils/embeddingService');
+const { generateEmbeddingsBatch, ensureGeminiEmbeddings } = require('../utils/embeddingService');
 const { generateRAGAnswer, diagnoseDiseaseFromSymptoms } = require('../utils/ragService');
 const { initializeKnowledgeBase, SYSTEM_USER_ID } = require('../utils/seedKnowledgeBase');
 const {
@@ -130,7 +130,8 @@ router.post('/api/ai/upload-pdf', requireAuth, requireRole('farmer'), upload.sin
       chunkIndex: chunk.index,
       text: chunk.text,
       embedding: validEmbeddings[idx],
-      tokenCount: estimateTokenCount(chunk.text)
+      tokenCount: estimateTokenCount(chunk.text),
+      embeddingModel: require('../utils/geminiService').EMBEDDING_MODEL
     }));
 
     await createChunksBatch(chunksToSave);
@@ -193,6 +194,8 @@ router.post('/api/ai/ask', requireAuth, requireRole('farmer'), async (req, res) 
         sources: []
       });
     }
+
+    await ensureGeminiEmbeddings(chunks);
 
     // Generate answer using RAG
     const result = await generateRAGAnswer(question, chunks, 3);
@@ -323,10 +326,17 @@ router.post('/api/ai/diagnose', requireAuth, requireRole('farmer'), async (req, 
       });
     }
 
+    if (symptoms.length > 20 || symptoms.some(s => typeof s !== 'string' || !s.trim() || s.length > 300)) {
+      return res.status(400).json({ success: false, error: 'Symptoms must be non-empty text entries of at most 300 characters (20 maximum).' });
+    }
+
     console.log('🩺 Diagnosing disease from symptoms:', symptoms);
 
     // Ensure knowledge base is loaded
-    await initializeKnowledgeBase();
+    const knowledgeBaseReady = await initializeKnowledgeBase();
+    if (!knowledgeBaseReady) {
+      return res.status(503).json({ success: false, error: 'Veterinary knowledge base is unavailable.' });
+    }
 
     // Get all chunks (including system documents)
     const { getAllChunks } = require('../models/Chunk');
@@ -338,6 +348,8 @@ router.post('/api/ai/diagnose', requireAuth, requireRole('farmer'), async (req, 
         error: 'Knowledge base not loaded. Please contact administrator.'
       });
     }
+
+    await ensureGeminiEmbeddings(allChunks);
 
     // Generate diagnosis using RAG
     const diagnosis = await diagnoseDiseaseFromSymptoms(symptoms, allChunks);
